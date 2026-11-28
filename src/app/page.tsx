@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { EmailCaptureModal } from "@/components/EmailCaptureModal";
 import { getFacilitationPlaybook, getPersonalTips } from "@/lib/playbook";
+import { useLang, LangSwitch, InfoButton } from "@/lib/i18n";
 
 // ─── TYPES ──────────────────────────────────────────────────
 type Listening = "internal" | "focused" | "global";
@@ -341,6 +342,7 @@ const INFO_DATA: Record<string, { title: string; what: string; why: string; how:
 
 // ─── INFO MODAL ─────────────────────────────────────────────
 function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () => void }) {
+  const { t } = useLang();
   if (!infoKey || !INFO_DATA[infoKey]) return null;
   const d = INFO_DATA[infoKey];
   return (
@@ -348,16 +350,16 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative bg-[#1a1d24] border border-[#2e3440] rounded-2xl max-w-[520px] w-full p-6 shadow-2xl max-h-[85vh] overflow-auto">
         <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#232731] border border-[#2e3440] flex items-center justify-center text-[#8b92a8] hover:text-white">✕</button>
-        <div className="text-[11px] font-black tracking-[0.12em] text-[#ff8c2a] mb-1">GHID</div>
+        <div className="text-[11px] font-black tracking-[0.12em] text-[#ff8c2a] mb-1">{t.guideLabel}</div>
         <h3 className="text-lg font-black leading-tight pr-6">{d.title}</h3>
         <div className="mt-4 space-y-3 text-sm leading-relaxed">
-          <div><span className="font-bold text-[#ffd166]">Ce e:</span> <span className="text-[#cbd5e1]">{d.what}</span></div>
-          <div><span className="font-bold text-[#ffd166]">De ce contează:</span> <span className="text-[#cbd5e1]">{d.why}</span></div>
-          <div><span className="font-bold text-[#ffd166]">Cum alegi:</span> <span className="text-[#cbd5e1]">{d.how}</span></div>
+          <div><span className="font-bold text-[#ffd166]">{t.what}</span> <span className="text-[#cbd5e1]">{d.what}</span></div>
+          <div><span className="font-bold text-[#ffd166]">{t.why}</span> <span className="text-[#cbd5e1]">{d.why}</span></div>
+          <div><span className="font-bold text-[#ffd166]">{t.how}</span> <span className="text-[#cbd5e1]">{d.how}</span></div>
           {d.example && <div className="bg-[#0f1115] border border-[#1e222b] rounded-lg p-2.5 text-xs text-[#8b92a8]">{d.example}</div>}
-          <div className="bg-[#ff8c2a]/10 border border-[#ff8c2a]/20 rounded-lg p-2.5 text-xs"><span className="font-bold text-[#ff8c2a]">💡 Tip:</span> <span className="text-[#e8eaf0]">{d.tip}</span></div>
+          <div className="bg-[#ff8c2a]/10 border border-[#ff8c2a]/20 rounded-lg p-2.5 text-xs"><span className="font-bold text-[#ff8c2a]">💡 {t.tip}</span> <span className="text-[#e8eaf0]">{d.tip}</span></div>
         </div>
-        <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-lg bg-[#ff8c2a] text-[#111] font-black text-sm">Am înțeles</button>
+        <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-lg bg-[#ff8c2a] text-[#111] font-black text-sm">{t.gotIt}</button>
       </div>
     </div>
   );
@@ -548,7 +550,7 @@ function Module({ title, children, accent, pro, infoKey, onInfo }: { title: stri
         <div className="text-[11px] font-bold tracking-[0.08em] text-[#e8eaf0] flex items-center gap-1.5 flex-1 min-w-0">{title} {pro && <span className="text-[8px] px-1 py-0.5 rounded bg-[#ff8c2a] text-[#111] font-black tracking-wider shrink-0">PRO</span>}</div>
         <div className="flex items-center gap-1.5 shrink-0">
           {infoKey && INFO_DATA[infoKey] && (
-            <button onClick={() => onInfo?.(infoKey)} className="w-5 h-5 rounded-full bg-[#0f1115] border border-[#2e3440] flex items-center justify-center text-[10px] font-black text-[#8b92a8] hover:text-[#ffd166] hover:border-[#ff8c2a]/50 transition" title="Ce înseamnă și cum alegi">?</button>
+            <InfoButton onClick={() => onInfo?.(infoKey)} />
           )}
           <div className={`w-1.5 h-1.5 rounded-full ${accent ? "bg-[#ff8c2a] shadow-[0_0_6px_#ff8c2a]" : "bg-[#2e3440]"}`} />
         </div>
@@ -560,6 +562,7 @@ function Module({ title, children, accent, pro, infoKey, onInfo }: { title: stri
 
 // ─── MAIN ───────────────────────────────────────────────────
 export default function FacilitationMixer() {
+  const { t } = useLang();
   const [isPro, setIsPro] = useState(true);
   const [state, setState] = useState<MixerState>(DEFAULT_STATE);
   const [name, setName] = useState("Design nou — 23.08.2026");
@@ -628,7 +631,7 @@ export default function FacilitationMixer() {
         .footer{margin-top:24px;padding:12px;border:1px dashed #ff8c2a;border-radius:8px;background:#fff7ed;font-size:10px;color:#9a3412}
       </style></head><body>
         <h1>FACILITATION MIXER ${isPro ? "PRO 3.1" : "2.0"} — ${name}</h1>
-        <div style="color:#666;font-size:11px">Generat ${new Date().toLocaleString("ro-RO")} · Inspirat de Facilitool ${isPro ? "3.1 PRO" : "2.0"} — Co-Creation School · CC BY 4.0 · Playbook personalizat inclus</div>
+        <div style="color:#666;font-size:11px">Generat ${new Date().toLocaleString("ro-RO")} · Playbook personalizat inclus</div>
 
         <h2>MONITOR</h2>
         <div class="grid">
@@ -692,8 +695,9 @@ export default function FacilitationMixer() {
 
         <div class="footer">
           <b>Cum folosești playbook-ul:</b> 1) Alege 1 activitate de deschidere + 1 de lucru + 1 de închidere din cele 3 de mai sus. 2) Rezervă timp pentru Groan Zone dacă e în plan. 3) După workshop, revino în Mixer și mută FUEL + Engagement Map ca să vezi ce ai învățat.<br><br>
-          <b>Vrei mai multe resurse?</b> Abonează-te la newsletter-ul de facilitare — primești lunar un nou playbook + studii de caz. Dacă te-ai abonat deja, verifică emailul (inclusiv spam) pentru PDF-ul tău.
+          <b>Vrei mai multe resurse?</b> Abonează-te la newsletter-ul de facilitare — primești lunar un nou playbook + studii de caz. Dacă te-ai abonat deja, verifică emailul (inclusiv spam).
         </div>
+        <div style="margin-top:10px;font-size:9px;color:#999">Bazat pe Facilitool (Co-Creation School), licență CC BY 4.0 — cocreationschool.com/facilitool</div>
       </body></html>`;
     w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300);
   };
@@ -720,32 +724,33 @@ export default function FacilitationMixer() {
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#ff8c2a] to-[#ffd166] flex items-center justify-center font-black text-[#111] text-[14px] tracking-tighter">FM</div>
             <div>
               <div className="font-black tracking-[-0.02em] leading-none text-[16px]">FACILITATION MIXER <span className={`px-1.5 py-0.5 rounded text-[10px] font-black tracking-wider ml-1 ${isPro ? "bg-[#ff8c2a] text-[#111]" : "bg-[#232731] text-[#8b92a8] border border-[#2e3440]"}`}>{isPro ? "PRO 3.1" : "2.0 CLASSIC"}</span></div>
-              <div className="text-[11px] text-[#8b92a8] tracking-wide">Inspirat de Facilitool {isPro ? "3.1 PRO" : "2.0"} · Co-Creation School · CC BY 4.0 · Bogdan</div>
+              <div className="text-[11px] text-[#8b92a8] tracking-wide">{t.tagline}</div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <nav className="flex rounded-lg overflow-hidden border border-[#2e3440] bg-[#1a1d24] p-0.5 mr-1">
-              <span className="px-3 py-1.5 rounded-md text-xs font-black bg-[#ff8c2a] text-[#111]">Facilitation</span>
-              <a href="/manager" className="px-3 py-1.5 rounded-md text-xs font-bold text-[#8b92a8] hover:text-white">Meeting →</a>
+              <span className="px-3 py-1.5 rounded-md text-xs font-black bg-[#ff8c2a] text-[#111]">{t.facilitation}</span>
+              <a href="/manager" className="px-3 py-1.5 rounded-md text-xs font-bold text-[#8b92a8] hover:text-white">{t.meeting}</a>
             </nav>
             <div className="flex rounded-lg overflow-hidden border border-[#2e3440] bg-[#1a1d24] p-0.5">
               <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-white text-[#111]" : "text-[#8b92a8] hover:text-white"}`}>2.0 Classic</button>
               <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-[#ff8c2a] text-[#111]" : "text-[#8b92a8] hover:text-white"}`}>3.1 PRO</button>
             </div>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-[#ff8c2a]" placeholder="Nume design" />
+            <input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-[#ff8c2a]" placeholder={t.designName} />
             <select onChange={(e) => { if (e.target.value) applyPreset(e.target.value); e.target.value = ""; }} defaultValue="" className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-2.5 py-2 text-sm text-[#8b92a8]">
-              <option value="" disabled>Preseturi…</option>
+              <option value="" disabled>{t.presetsSelect}</option>
               {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
             </select>
-            <button onClick={save} className="px-3.5 py-2 rounded-lg bg-[#1a1d24] border border-[#2e3440] text-sm font-semibold hover:border-[#3a4152] transition">Salvează {savedAt && <span className="text-[#2dd4a0]">· {savedAt}</span>}</button>
-            <button onClick={exportPDF} className="px-4 py-2 rounded-lg bg-[#ff8c2a] text-[#111] text-sm font-black hover:bg-[#ff9a3d] transition shadow-[0_0_12px_rgba(255,140,42,0.4)]">Export PDF →</button>
-            <button onClick={reset} className="px-3 py-2 rounded-lg text-sm text-[#8b92a8] hover:text-white">Reset</button>
+            <button onClick={save} className="px-3.5 py-2 rounded-lg bg-[#1a1d24] border border-[#2e3440] text-sm font-semibold hover:border-[#3a4152] transition">{t.save} {savedAt && <span className="text-[#2dd4a0]">· {savedAt}</span>}</button>
+            <button onClick={exportPDF} className="px-4 py-2 rounded-lg bg-[#ff8c2a] text-[#111] text-sm font-black hover:bg-[#ff9a3d] transition shadow-[0_0_12px_rgba(255,140,42,0.4)]">{t.exportPdf}</button>
+            <button onClick={reset} className="px-3 py-2 rounded-lg text-sm text-[#8b92a8] hover:text-white">{t.reset}</button>
+            <LangSwitch />
           </div>
         </div>
         <div className="max-w-[1680px] mx-auto px-4 pb-2 flex gap-2 text-[11px] text-[#8b92a8] flex-wrap">
-          <span className="hidden md:inline">Preseturi:</span>
+          <span className="hidden md:inline">{t.presets}:</span>
           {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => applyPreset(k)} className="px-2 py-1 rounded-full bg-[#1a1d24] border border-[#2e3440] hover:border-[#ff8c2a]/50 hover:text-white transition text-[11px]">{p.label}</button>)}
-          <span className="ml-auto hidden lg:inline">💡 PRO = monitorizare live + hibrid + contract. Classic = focus pe design rapid.</span>
+          <span className="ml-auto hidden lg:inline">{t.proHint}</span>
         </div>
       </header>
 
@@ -754,8 +759,8 @@ export default function FacilitationMixer() {
         <div className="max-w-[1680px] mx-auto w-full px-4 pt-3">
           <div className="rounded-xl border border-[#ff8c2a]/20 bg-gradient-to-r from-[#1a160f] to-[#1a1d24] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[11px] font-black tracking-[0.12em] text-[#ff8c2a]">MONITOR — LIVE</span>
-              <span className="text-[11px] text-[#8b92a8] hidden sm:inline">ce urmărești în timpul livrării</span>
+              <span className="text-[11px] font-black tracking-[0.12em] text-[#ff8c2a]">{t.monitorLive}</span>
+              <span className="text-[11px] text-[#8b92a8] hidden sm:inline">{t.monitorSub}</span>
               <span className="ml-auto text-[11px] font-mono bg-black/40 border border-white/10 rounded px-2 py-1">{now} · Liquid {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min</span>
               <div className="flex gap-1">
                 <button onClick={() => upd("liquidTime", Math.max(-60, state.liquidTime - 5))} className="w-7 h-7 rounded bg-[#232731] border border-[#2e3440] text-[#ff8c2a] font-bold">−5</button>
@@ -765,12 +770,12 @@ export default function FacilitationMixer() {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FOCUS <button onClick={() => setInfoKey("Monitor")} className="w-4 h-4 rounded-full bg-[#1a1d24] border border-[#2e3440] text-[9px] font-black text-[#8b92a8] hover:text-[#ffd166]">?</button></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FOCUS <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="1st order" high="2nd order" value={state.focusOrder} onChange={(v) => upd("focusOrder", v)} />
                 <div className="text-[10px] text-[#8b92a8] leading-tight">{state.focusOrder < 40 ? "Observi ce se întâmplă" : "Interpretezi ce înseamnă"}</div>
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FUEL <button onClick={() => setInfoKey("Monitor")} className="w-4 h-4 rounded-full bg-[#1a1d24] border border-[#2e3440] text-[9px] font-black text-[#8b92a8] hover:text-[#ffd166]">?</button></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FUEL <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <div className="text-[9px] text-[#8b92a8] text-center">TU</div>
@@ -791,13 +796,13 @@ export default function FacilitationMixer() {
                 </div>
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">SAFE SPACE / STAKES <button onClick={() => setInfoKey("Monitor")} className="w-4 h-4 rounded-full bg-[#1a1d24] border border-[#2e3440] text-[9px] font-black text-[#8b92a8] hover:text-[#ffd166]">?</button></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">SAFE SPACE / STAKES <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="safe low" high="safe high" value={state.safeSpace} onChange={(v) => upd("safeSpace", v)} />
                 <HSlider low="stakes low" high="stakes high" value={state.stakes} onChange={(v) => upd("stakes", v)} />
                 {state.safeSpace < 40 && state.stakes > 60 && <div className="text-[10px] font-bold text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/30 rounded px-1.5 py-1">⚠️ Tăcere probabilă</div>}
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">ENGAGEMENT MAP <button onClick={() => setInfoKey("Engagement Map")} className="w-4 h-4 rounded-full bg-[#1a1d24] border border-[#2e3440] text-[9px] font-black text-[#8b92a8] hover:text-[#ffd166]">?</button></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">ENGAGEMENT MAP <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
                 <EngagementMap points={state.engagementPoints} onChange={(pts) => upd("engagementPoints", pts)} />
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
@@ -812,7 +817,7 @@ export default function FacilitationMixer() {
                 <div className="text-[9px] text-[#8b92a8] text-center leading-tight">Timpul anunțat vs real.</div>
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">INTERVENȚIE <button onClick={() => setInfoKey("Intervention Strategies")} className="w-4 h-4 rounded-full bg-[#1a1d24] border border-[#2e3440] text-[9px] font-black text-[#8b92a8] hover:text-[#ffd166]">?</button></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">INTERVENȚIE <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
                 <div className={`text-xs font-black px-2 py-1 rounded text-center border ${interventionLabel.includes("Collaborating") ? "bg-[#22c55e] text-white border-[#22c55e]" : interventionLabel === "Competing" ? "bg-[#ef4444] text-white border-[#ef4444]" : "bg-[#1a1d24] text-[#ffd166] border-[#2e3440]"}`}>{interventionLabel}</div>
                 <div className="text-[10px] text-[#8b92a8] leading-tight">Assert {state.assertiveness} · Coop {state.cooperativeness}</div>
               </div>
@@ -826,19 +831,19 @@ export default function FacilitationMixer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className={`lg:col-span-8 rounded-xl border p-3 flex flex-wrap gap-2 items-center ${risks.length ? "bg-[#1a1212] border-[#ef4444]/40" : warns.length ? "bg-[#1a160f] border-[#f59e0b]/40" : "bg-[#0f1a14] border-[#22c55e]/30"}`}>
             <div className={`w-2 h-2 rounded-full animate-pulse ${risks.length ? "bg-[#ef4444]" : warns.length ? "bg-[#f59e0b]" : "bg-[#22c55e]"}`} />
-            <span className="text-xs font-bold tracking-wide">{risks.length ? `${risks.length} RISCURI` : warns.length ? `${warns.length} AVERTISMENTE` : "COERENT ✅"} {warns.length ? `· ${warns.length} warn` : ""} · {tips.length} tips {isPro ? "· PRO checks active" : ""}</span>
+            <span className="text-xs font-bold tracking-wide">{risks.length ? `${risks.length} ${t.risks}` : warns.length ? `${warns.length} ${t.warnings}` : t.coherent} {warns.length ? `· ${warns.length} warn` : ""} · {tips.length} tips {isPro ? t.proChecks : ""}</span>
             <span className="text-xs text-[#8b92a8] hidden sm:inline">— live</span>
-            <button onClick={() => setShowCheck(!showCheck)} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-[#232731] border border-[#2e3440] hover:border-[#ff8c2a]/50">{showCheck ? "Ascunde" : "Checklist & metode →"}</button>
+            <button onClick={() => setShowCheck(!showCheck)} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-[#232731] border border-[#2e3440] hover:border-[#ff8c2a]/50">{showCheck ? t.hide : t.checklistMethods}</button>
           </div>
           <div className="lg:col-span-4 rounded-xl bg-[#232731] border border-[#2e3440] p-3 flex items-center gap-3">
-            <div className="text-[11px] leading-tight"><div className="font-bold tracking-wide">METODE ACUM</div><div className="text-[#8b92a8]">{methods.map((m) => m.name).join(" · ")}</div></div>
+            <div className="text-[11px] leading-tight"><div className="font-bold tracking-wide">{t.methodsNow}</div><div className="text-[#8b92a8]">{methods.map((m) => m.name).join(" · ")}</div></div>
             <div className="ml-auto text-[11px] px-2 py-1 rounded-full bg-[#ff8c2a] text-[#111] font-black">{methods.length}</div>
           </div>
         </div>
         {showCheck && (
           <div className="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 rounded-xl bg-[#1a1d24] border border-[#2e3440] p-4 space-y-2">
-              <div className="text-xs font-black tracking-[0.08em] text-[#ff8c2a]">DIAGNOSTIC COMPLET {isPro && "— PRO"}</div>
+              <div className="text-xs font-black tracking-[0.08em] text-[#ff8c2a]">{t.fullDiagnostic} {isPro && "— PRO"}</div>
               {diagnostics.map((d, i) => (
                 <div key={i} className={`rounded-lg border p-3 text-sm ${d.type === "risk" ? "bg-[#2a1212] border-[#ef4444]/30" : d.type === "warn" ? "bg-[#2a1f0f] border-[#f59e0b]/30" : d.type === "check" ? "bg-[#121a2a] border-[#3b82f6]/30" : "bg-[#0f1a14] border-[#22c55e]/20"}`}>
                   <div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type === "risk" ? "bg-[#ef4444]" : d.type === "warn" ? "bg-[#f59e0b]" : d.type === "check" ? "bg-[#3b82f6]" : "bg-[#22c55e]"}`} />{d.title}<span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30 border border-white/10">{d.type.toUpperCase()}</span></div>
@@ -849,11 +854,11 @@ export default function FacilitationMixer() {
             </div>
             <div className="lg:col-span-5 space-y-3">
               <div className="rounded-xl bg-[#232731] border border-[#2e3440] p-4">
-                <div className="text-xs font-black tracking-[0.08em]">CHECKLIST SALĂ</div>
+                <div className="text-xs font-black tracking-[0.08em]">{t.roomChecklist}</div>
                 <ul className="mt-3 space-y-2">{checks.map((c, i) => <li key={i} className="flex gap-2 text-xs leading-relaxed"><input type="checkbox" className="mt-0.5 accent-[#ff8c2a]" /><span className="text-[#cbd5e1]">{c}</span></li>)}</ul>
               </div>
               <div className="rounded-xl bg-[#1a1d24] border border-[#2e3440] p-4">
-                <div className="text-xs font-black tracking-[0.08em]">METODE POTRIVITE</div>
+                <div className="text-xs font-black tracking-[0.08em]">{t.matchingMethods}</div>
                 <div className="mt-3 grid gap-2">{methods.map((m) => <div key={m.name} className="rounded-lg bg-[#0f1115] border border-[#1e222b] p-2.5"><div className="text-xs font-bold">{m.name}</div><div className="text-[11px] text-[#8b92a8]">{m.why} · <span className="text-[#ffd166]">{m.when}</span></div></div>)}</div>
               </div>
             </div>
@@ -863,7 +868,7 @@ export default function FacilitationMixer() {
 
       {/* MIXER GRID */}
       <main className="max-w-[1680px] mx-auto w-full px-4 py-4 flex-1">
-        <div className={isPro ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4" : "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"}>
+        <div className={isPro ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4 items-start" : "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start"}>
           {/* COL 1 — ACTEUR */}
           <div className="space-y-3">
             <div className="text-[11px] font-black tracking-[0.14em] text-[#ff8c2a] border-b border-[#1e222b] pb-2">01 — ACTEUR</div>
@@ -999,14 +1004,20 @@ export default function FacilitationMixer() {
               <div className="grid grid-cols-2 gap-2"><HSlider label="BODY↔BRAIN" low="brain" high="body" value={state.bodyBrain} onChange={(v) => upd("bodyBrain", v)} /><HSlider label="STATIC↔DYNAMIC" low="static" high="dynamic" value={state.dynamicStatic} onChange={(v) => upd("dynamicStatic", v)} /></div>
               {isPro && <HSlider label="PLAYFULNESS" low="serious" high="playful" value={state.activityPlayfulness} onChange={(v) => upd("activityPlayfulness", v)} />}
             </Module>
+            {!isPro && (
+              <div className="rounded-xl border border-dashed border-[#ff8c2a]/30 bg-[#1c1a16] p-4 space-y-2">
+                <div className="text-xs font-black text-[#e8eaf0]">{t.proTeaserTitle} <span className="text-[8px] px-1 py-0.5 rounded bg-[#ff8c2a] text-[#111] font-black tracking-wider">PRO</span></div>
+                <div className="text-xs text-[#8b92a8] leading-relaxed">{t.proTeaserText}</div>
+                <button onClick={() => setIsPro(true)} className="px-3 py-1.5 rounded-lg bg-[#ff8c2a] text-[#111] text-xs font-black">{t.proTeaserCta}</button>
+              </div>
+            )}
             {isPro && <Module title="Activity Mode" pro infoKey="Activity Mode" onInfo={setInfoKey}><div className="text-[11px] text-[#8b92a8]">Triunghi: Verbal · Kinesthetic · Graphic</div><div className="flex gap-1"><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">TALKING<br/>READING</span><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">MOVING<br/>DOING</span><span className="flex-1 text-center py-2 rounded bg-[#ff8c2a]/20 border border-[#ff8c2a]/40 text-[10px]">DRAWING<br/>IMAGES</span></div></Module>}
           </div>
 
-          {/* COL 6 — CONTRACT (only PRO, else hidden) */}
-          <div className={`space-y-3 ${!isPro ? "hidden 2xl:block opacity-40" : ""}`}>
-            <div className="text-[11px] font-black tracking-[0.14em] text-[#ff8c2a] border-b border-[#1e222b] pb-2">06 — CONTRACT {isPro ? "" : "(PRO)"}</div>
-            {isPro ? (
-              <>
+          {/* COL 6 — CONTRACT (PRO only) */}
+          {isPro && (
+          <div className="space-y-3">
+            <div className="text-[11px] font-black tracking-[0.14em] text-[#ff8c2a] border-b border-[#1e222b] pb-2">06 — CONTRACT</div>
                 <Module title="Maturity Model" pro infoKey="Maturity Model" onInfo={setInfoKey}>
                   <HSlider label="Session maturity" low="Culture / Strategy" high="Moment / Activity" value={state.maturityLevel} onChange={(v) => upd("maturityLevel", v)} />
                   <div className="text-[10px] text-[#8b92a8] text-center">{state.maturityLevel < 30 ? "Culture — schimbare sistemică" : state.maturityLevel < 60 ? "Project / Workshop" : "Activity / Moment — intervenție punctuală"}</div>
@@ -1030,22 +1041,15 @@ export default function FacilitationMixer() {
                   <HSlider label="Anonymity" low="-" high="+" value={state.anonymity} onChange={(v) => upd("anonymity", v)} />
                   {state.anonymity > 60 && <div className="text-[11px] bg-[#22c55e]/10 border border-[#22c55e]/20 rounded px-2 py-1 text-[#22c55e]">Anonimitate mare → pregătește instrumente anonime</div>}
                 </Module>
-              </>
-            ) : (
-              <div className="rounded-xl border border-dashed border-[#2e3440] p-6 text-center space-y-2">
-                <div className="text-xs font-bold text-[#8b92a8]">Modul Contract & Incluziune</div>
-                <div className="text-xs text-[#8b92a8]">Disponibil în PRO 3.1 — activează toggle PRO sus.</div>
-                <button onClick={() => setIsPro(true)} className="px-3 py-1.5 rounded-lg bg-[#ff8c2a] text-[#111] text-xs font-black">Activează PRO →</button>
-              </div>
-            )}
           </div>
+          )}
         </div>
       </main>
 
       <footer className="border-t border-[#1e222b] mt-4 py-4">
         <div className="max-w-[1680px] mx-auto px-4 flex flex-wrap gap-3 items-center justify-between text-xs text-[#8b92a8]">
-          <div>Facilitation Mixer {isPro ? "PRO 3.1" : "2.0"} · Inspirat de <a href="https://www.cocreationschool.com/facilitool" target="_blank" className="text-[#ff8c2a] underline">Facilitool {isPro ? "3.1 PRO" : "2.0"}</a> · CC BY 4.0 · Adaptat de Bogdan</div>
-          <div className="flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg bg-[#ff8c2a] text-[#111] font-bold">Export PDF</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-[#232731] border border-[#2e3440] font-semibold">Salvează</button></div>
+          <div>Facilitation Mixer {isPro ? "PRO 3.1" : "2.0"} · <a href="https://www.cocreationschool.com/facilitool" target="_blank" rel="noopener noreferrer" className="hover:text-[#cbd5e1] underline decoration-dotted" title="Facilitool — Co-Creation School · CC BY 4.0">{t.credits}</a></div>
+          <div className="flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg bg-[#ff8c2a] text-[#111] font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-[#232731] border border-[#2e3440] font-semibold">{t.save}</button></div>
         </div>
       </footer>
     </div>
