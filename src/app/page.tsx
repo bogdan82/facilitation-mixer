@@ -2,7 +2,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { EmailCaptureModal } from "@/components/EmailCaptureModal";
 import { getFacilitationPlaybook, getPersonalTips } from "@/lib/playbook";
-import { useLang, LangSwitch, InfoButton } from "@/lib/i18n";
+import { useLang, useL, LangSwitch, InfoButton, type L as Tr } from "@/lib/i18n";
+import { INFO_DATA_EN } from "@/lib/content-en";
 
 // ─── TYPES ──────────────────────────────────────────────────
 type Listening = "internal" | "focused" | "global";
@@ -202,7 +203,7 @@ const DEFAULT_STATE: MixerState = {
   ],
 };
 
-const PRESETS: Record<string, { label: string; desc: string; state: Partial<MixerState> }> = {
+const PRESETS: Record<string, { label: string; labelEn?: string; desc: string; state: Partial<MixerState> }> = {
   discovery: {
     label: "Discovery / Ideation",
     desc: "Divergență, energie medie",
@@ -220,6 +221,7 @@ const PRESETS: Record<string, { label: string; desc: string; state: Partial<Mixe
   },
   retro: {
     label: "Retrospectivă",
+    labelEn: "Retrospective",
     desc: "Reflect, safe, introvert",
     state: { parc: "reflect", activityGoal: "groan", listening: "global", extraIntro: 75, attachment: 65, privacy: 85, safeSpace: 80, stakes: 30, focusOrder: 70, anonymity: 65 },
   },
@@ -238,73 +240,73 @@ const PRESETS: Record<string, { label: string; desc: string; state: Partial<Mixe
 // ─── DIAGNOSTICS ────────────────────────────────────────────
 interface Diagnostic { type: "risk" | "warn" | "tip" | "check"; title: string; detail: string; fix?: string; }
 
-function analyze(s: MixerState, isPro: boolean): Diagnostic[] {
+function analyze(s: MixerState, isPro: boolean, L: Tr): Diagnostic[] {
   const d: Diagnostic[] = [];
-  if (s.activityGoal === "groan" && s.timeBox > 60) d.push({ type: "risk", title: "Groan Zone + Timp ambițios = frustrare", detail: "Zona de disconfort cere timp generos. Cu time box ambițios grupul sare la soluții.", fix: "Fă time box mai generos (-20) sau 2 iterații cu pauză." });
-  if (s.activityGoal === "groan" && s.groupMix > 70) d.push({ type: "warn", title: "Groan + Heterogen = tensiune", detail: "Diferențele amplifică groan-ul. Cere container puternic.", fix: "Privacy >70 + Freedom spre control 60+. Clarifică regula de dialog." });
-  if (s.groupMix > 70 && s.waysMode === "consensus") d.push({ type: "risk", title: "Heterogen + Consens = blocaj", detail: "Eterogen rar ajunge la consens real rapid.", fix: "Mergi pe Co-creation sau Consent." });
-  if (s.groupSize === "large" && s.freedomControl < 30) d.push({ type: "risk", title: "Grup mare + Libertate mare = haos", detail: "9+ cu libertate maximă = 2-3 voci domină.", fix: "1-2-4-All sau World Café. Freedom → 45-60." });
-  if (s.energy === "low" && s.dynamicStatic < 25 && s.bodyBrain < 30) d.push({ type: "warn", title: "Energie low + Static + Brain = somn", detail: "Combinație pentru telefoane pe masă.", fix: "Energizer 3 min sau Dynamic →60. Muzică Uplift." });
-  if (s.energy === "high" && s.freedomControl > 75) d.push({ type: "warn", title: "Energie high + Control mare = frustrare", detail: "Grup energic ținut în lesă = rebeliune.", fix: "Dă libertate sau canalizează în format dinamic." });
-  if (s.workspace !== "offline" && s.bodyBrain > 60) d.push({ type: "warn", title: "Online + Body = deconectare", detail: "Mișcarea merge slab pe Zoom.", fix: "Body→Brain sau breakout cu cameră pornită." });
-  if (s.extraIntro > 70 && s.groupSize === "large") d.push({ type: "tip", title: "Introvertiți + Grup mare = scris", detail: "Introvertiții au nevoie de timp individual.", fix: "1-2-4-All scris, Silent Brainstorm." });
-  if (s.timeBox > 75 && s.contentDepth > 70) d.push({ type: "risk", title: "Timp ambițios + Depth = superficial", detail: "Nu poți face depth pe repede-înainte.", fix: "Taie 1 subiect sau fă time box generos." });
-  if (s.relativeStatus > 75 && s.listening === "internal") d.push({ type: "warn", title: "Status mare + Listening intern = închidere", detail: "Grupul nu se deschide.", fix: "Coboară status, mută pe Global." });
-  if (s.asking === "closed" && s.activityGoal === "divergent") d.push({ type: "tip", title: "Divergență cu întrebări închise = idei puține", detail: "Întrebările închise converg.", fix: "Mută pe Kick-ass: 'Ce ar fi dacă...?'" });
-  if (s.motivation === "lizard" && s.privacy < 40) d.push({ type: "check", title: "Siguranță (Lizard) cere privacy", detail: "Spațiu public sabotează.", fix: "Privacy >70, acorduri confidențialitate." });
-  if (s.volume > 70 && s.extraIntro > 60) d.push({ type: "tip", title: "Volum mare deranjează introvertiții", detail: "Muzica tare = retragere.", fix: "Volum 30-45 la reflecție." });
-  if (s.parc === "reflect" && s.waysSpeed === "fast") d.push({ type: "warn", title: "Reflect + Fast = fals", detail: "Reflecția cere slow.", fix: "Ways pe Slow + timp de scris." });
+  if (s.activityGoal === "groan" && s.timeBox > 60) d.push({ type: "risk", title: L("Groan Zone + Timp ambițios = frustrare", "Groan Zone + Ambitious time = frustration"), detail: L("Zona de disconfort cere timp generos. Cu time box ambițios grupul sare la soluții.", "The discomfort zone needs generous time. With an ambitious time box the group jumps to solutions."), fix: L("Fă time box mai generos (-20) sau 2 iterații cu pauză.", "Make the time box more generous (-20) or do 2 iterations with a break.") });
+  if (s.activityGoal === "groan" && s.groupMix > 70) d.push({ type: "warn", title: L("Groan + Heterogen = tensiune", "Groan + Heterogeneous = tension"), detail: L("Diferențele amplifică groan-ul. Cere container puternic.", "Differences amplify the groan. It needs a strong container."), fix: L("Privacy >70 + Freedom spre control 60+. Clarifică regula de dialog.", "Privacy >70 + Freedom toward control 60+. Clarify the dialogue rule.") });
+  if (s.groupMix > 70 && s.waysMode === "consensus") d.push({ type: "risk", title: L("Heterogen + Consens = blocaj", "Heterogeneous + Consensus = deadlock"), detail: L("Eterogen rar ajunge la consens real rapid.", "A mixed group rarely reaches real consensus quickly."), fix: L("Mergi pe Co-creation sau Consent.", "Go for Co-creation or Consent.") });
+  if (s.groupSize === "large" && s.freedomControl < 30) d.push({ type: "risk", title: L("Grup mare + Libertate mare = haos", "Large group + High freedom = chaos"), detail: L("9+ cu libertate maximă = 2-3 voci domină.", "9+ people with maximum freedom = 2-3 voices dominate."), fix: L("1-2-4-All sau World Café. Freedom → 45-60.", "1-2-4-All or World Café. Freedom → 45-60.") });
+  if (s.energy === "low" && s.dynamicStatic < 25 && s.bodyBrain < 30) d.push({ type: "warn", title: L("Energie low + Static + Brain = somn", "Low energy + Static + Brain = sleep"), detail: L("Combinație pentru telefoane pe masă.", "A recipe for phones on the table."), fix: L("Energizer 3 min sau Dynamic →60. Muzică Uplift.", "3-min energizer or Dynamic →60. Uplift music.") });
+  if (s.energy === "high" && s.freedomControl > 75) d.push({ type: "warn", title: L("Energie high + Control mare = frustrare", "High energy + High control = frustration"), detail: L("Grup energic ținut în lesă = rebeliune.", "An energetic group kept on a leash = rebellion."), fix: L("Dă libertate sau canalizează în format dinamic.", "Give freedom or channel it into a dynamic format.") });
+  if (s.workspace !== "offline" && s.bodyBrain > 60) d.push({ type: "warn", title: L("Online + Body = deconectare", "Online + Body = disconnection"), detail: L("Mișcarea merge slab pe Zoom.", "Movement works poorly on Zoom."), fix: L("Body→Brain sau breakout cu cameră pornită.", "Body→Brain or breakouts with cameras on.") });
+  if (s.extraIntro > 70 && s.groupSize === "large") d.push({ type: "tip", title: L("Introvertiți + Grup mare = scris", "Introverts + Large group = writing"), detail: L("Introvertiții au nevoie de timp individual.", "Introverts need individual time."), fix: L("1-2-4-All scris, Silent Brainstorm.", "Written 1-2-4-All, Silent Brainstorm.") });
+  if (s.timeBox > 75 && s.contentDepth > 70) d.push({ type: "risk", title: L("Timp ambițios + Depth = superficial", "Ambitious time + Depth = shallow"), detail: L("Nu poți face depth pe repede-înainte.", "You can't do depth on fast-forward."), fix: L("Taie 1 subiect sau fă time box generos.", "Cut 1 topic or make the time box generous.") });
+  if (s.relativeStatus > 75 && s.listening === "internal") d.push({ type: "warn", title: L("Status mare + Listening intern = închidere", "High status + Internal listening = shutdown"), detail: L("Grupul nu se deschide.", "The group doesn't open up."), fix: L("Coboară status, mută pe Global.", "Lower your status, switch to Global.") });
+  if (s.asking === "closed" && s.activityGoal === "divergent") d.push({ type: "tip", title: L("Divergență cu întrebări închise = idei puține", "Divergence with closed questions = few ideas"), detail: L("Întrebările închise converg.", "Closed questions converge."), fix: L("Mută pe Kick-ass: 'Ce ar fi dacă...?'", "Switch to Kick-ass: 'What if...?'") });
+  if (s.motivation === "lizard" && s.privacy < 40) d.push({ type: "check", title: L("Siguranță (Lizard) cere privacy", "Safety (Lizard) needs privacy"), detail: L("Spațiu public sabotează.", "A public space sabotages it."), fix: L("Privacy >70, acorduri confidențialitate.", "Privacy >70, confidentiality agreements.") });
+  if (s.volume > 70 && s.extraIntro > 60) d.push({ type: "tip", title: L("Volum mare deranjează introvertiții", "High volume bothers introverts"), detail: L("Muzica tare = retragere.", "Loud music = withdrawal."), fix: L("Volum 30-45 la reflecție.", "Volume 30-45 during reflection.") });
+  if (s.parc === "reflect" && s.waysSpeed === "fast") d.push({ type: "warn", title: L("Reflect + Fast = fals", "Reflect + Fast = fake"), detail: L("Reflecția cere slow.", "Reflection needs slow."), fix: L("Ways pe Slow + timp de scris.", "Ways on Slow + time to write.") });
 
   // PRO checks
   if (isPro) {
-    if (s.fuelFacilitator < 30) d.push({ type: "risk", title: "FUEL facilitator low — risc burnout în livrare", detail: `Fuel la ${s.fuelFacilitator}%. Tu ești prima resursă a grupului.`, fix: "Pune pauză, co-facilitare, sau taie o secțiune. Liquid time +15." });
-    if (s.fuelParticipants < 35) d.push({ type: "warn", title: "FUEL participanți low", detail: "Grup obosit — calitatea scade indiferent de design.", fix: "Energizer, pauză reală, sau mută pe Co-creation lejer." });
-    if (s.safeSpace < 40 && s.stakes > 65) d.push({ type: "risk", title: "Safe Space low + Stakes high = tăcere", detail: "Oamenii nu riscă idei când miza e mare și siguranța mică.", fix: "Crește Safe Space: check-in, reguli, anonimitate. Sau scade Stakes: împarte decizia." });
-    if (s.stakes > 75 && s.anonymity < 30) d.push({ type: "tip", title: "Miză mare? Adaugă anonimitate", detail: "Feedback-ul sincer are nevoie de anonimitate când miza e mare.", fix: "Anonymity →60: post-it anonim, poll anonim, silent writing." });
-    if (s.technicalRestrictions > 65 && s.collaborationSyncAsync < 30) d.push({ type: "warn", title: "Restricții tehnice + Sync = blocaj hibrid", detail: "Sync cere tehnologie care să țină.", fix: "Mută parte din colaborare pe Async (Miro board pre-populat) sau simplifică tool-urile." });
-    if (s.digitalLiteracy < 40 && s.toolsMode === "online") d.push({ type: "warn", title: "Literacy low + Tools digital = excluziune", detail: "O parte din grup rămâne pe dinafară.", fix: "Adaugă ghid 2 min, buddy system, sau variantă low-tech (hârtie + foto)." });
-    if (!s.camerasOn && s.workspace !== "offline" && s.groupMix > 60) d.push({ type: "tip", title: "Camere off = pierzi semnalele nonverbale", detail: "Heterogen + camere stinse = ghicești starea.", fix: "Cere camere on la check-in/out sau folosește poll/emoji ca proxy." });
-    if (s.assertiveness > 70 && s.cooperativeness < 30) d.push({ type: "warn", title: "Intervenție Competing — util rar, cost mare", detail: "Assertiv mare + cooperare mică = câștigi bătălia, pierzi încrederea.", fix: "Folosește doar la criză/decizie urgentă. Altminteri mută spre Collaborating." });
-    if (s.assertiveness < 30 && s.cooperativeness < 30) d.push({ type: "warn", title: "Intervenție Avoiding — grupul simte lipsa", detail: "Eviti conflictul, dar grupul rămâne blocat.", fix: "Crește una din axe. Cel mai safe: Collaborating (ambele sus)." });
-    if (s.taskInstruction < 30 && s.groupSize === "large" && s.freedomControl < 30) d.push({ type: "risk", title: "Instrucțiuni fuzzy + grup mare + libertate = haos", detail: "Fiecare înțelege altceva.", fix: "Fă instrucțiunea precisă sau împarte în grupuri mici cu brief clar." });
-    if (s.sponsorInfluence > 65 && s.responsibilityDecision < 40) d.push({ type: "warn", title: "Sponsor influent + Decizie la facilitator = conflict de rol", detail: "Sponsorul trage sfori, tu ești tras la răspundere.", fix: "Clarifică contractul: DECISION → la participanți/sponsor, tu ții procesul." });
-    if (s.inclusionNeuro < 40 && s.extraIntro < 30) d.push({ type: "tip", title: "Neurodiversitate low — risc design extravert", detail: "Design-ul favorizează extravertiții rapizi.", fix: "Adaugă timp de procesare, instrucțiuni scrise, opțiune anonimă." });
-    if (s.liquidTime < -10) d.push({ type: "warn", title: `Liquid time ${s.liquidTime} min — ești în urmă`, detail: "Presiunea timpului va tăia din calitatea închiderii.", fix: "Taie o secțiune non-critică acum, păstrează Debrief-ul." });
-    if (s.liquidTime > 15) d.push({ type: "tip", title: `Liquid time +${s.liquidTime} min — ai buffer`, detail: "Poți adânci reflecția sau adăuga un check-out.", fix: "Folosește buffer-ul pentru Now What concret." });
-    if (s.maturityLevel < 35) d.push({ type: "check", title: "Maturitate Culture/Strategy — nu e doar un workshop", detail: "Lucrezi la nivel de cultură/strategie, nu doar activitate.", fix: "Asigură follow-up: sponsori, artefacte, ritualuri. Altfel efectul se evaporă." });
+    if (s.fuelFacilitator < 30) d.push({ type: "risk", title: L("FUEL facilitator low — risc burnout în livrare", "Facilitator FUEL low — burnout risk during delivery"), detail: L(`Fuel la ${s.fuelFacilitator}%. Tu ești prima resursă a grupului.`, `Fuel at ${s.fuelFacilitator}%. You are the group's first resource.`), fix: L("Pune pauză, co-facilitare, sau taie o secțiune. Liquid time +15.", "Add a break, co-facilitate, or cut a section. Liquid time +15.") });
+    if (s.fuelParticipants < 35) d.push({ type: "warn", title: L("FUEL participanți low", "Participant FUEL low"), detail: L("Grup obosit — calitatea scade indiferent de design.", "A tired group — quality drops whatever the design."), fix: L("Energizer, pauză reală, sau mută pe Co-creation lejer.", "Energizer, a real break, or switch to light Co-creation.") });
+    if (s.safeSpace < 40 && s.stakes > 65) d.push({ type: "risk", title: L("Safe Space low + Stakes high = tăcere", "Low Safe Space + High Stakes = silence"), detail: L("Oamenii nu riscă idei când miza e mare și siguranța mică.", "People don't risk ideas when stakes are high and safety is low."), fix: L("Crește Safe Space: check-in, reguli, anonimitate. Sau scade Stakes: împarte decizia.", "Raise Safe Space: check-in, rules, anonymity. Or lower Stakes: split the decision.") });
+    if (s.stakes > 75 && s.anonymity < 30) d.push({ type: "tip", title: L("Miză mare? Adaugă anonimitate", "High stakes? Add anonymity"), detail: L("Feedback-ul sincer are nevoie de anonimitate când miza e mare.", "Honest feedback needs anonymity when stakes are high."), fix: L("Anonymity →60: post-it anonim, poll anonim, silent writing.", "Anonymity →60: anonymous post-its, anonymous poll, silent writing.") });
+    if (s.technicalRestrictions > 65 && s.collaborationSyncAsync < 30) d.push({ type: "warn", title: L("Restricții tehnice + Sync = blocaj hibrid", "Technical restrictions + Sync = hybrid blockage"), detail: L("Sync cere tehnologie care să țină.", "Sync needs technology that holds up."), fix: L("Mută parte din colaborare pe Async (Miro board pre-populat) sau simplifică tool-urile.", "Move part of the collaboration to Async (pre-populated Miro board) or simplify the tools.") });
+    if (s.digitalLiteracy < 40 && s.toolsMode === "online") d.push({ type: "warn", title: L("Literacy low + Tools digital = excluziune", "Low literacy + Digital tools = exclusion"), detail: L("O parte din grup rămâne pe dinafară.", "Part of the group gets left out."), fix: L("Adaugă ghid 2 min, buddy system, sau variantă low-tech (hârtie + foto).", "Add a 2-min guide, a buddy system, or a low-tech option (paper + photo).") });
+    if (!s.camerasOn && s.workspace !== "offline" && s.groupMix > 60) d.push({ type: "tip", title: L("Camere off = pierzi semnalele nonverbale", "Cameras off = you lose nonverbal signals"), detail: L("Heterogen + camere stinse = ghicești starea.", "Mixed group + cameras off = you're guessing the mood."), fix: L("Cere camere on la check-in/out sau folosește poll/emoji ca proxy.", "Ask for cameras on at check-in/out or use polls/emoji as a proxy.") });
+    if (s.assertiveness > 70 && s.cooperativeness < 30) d.push({ type: "warn", title: L("Intervenție Competing — util rar, cost mare", "Competing intervention — rarely useful, high cost"), detail: L("Assertiv mare + cooperare mică = câștigi bătălia, pierzi încrederea.", "High assertiveness + low cooperation = you win the battle, lose the trust."), fix: L("Folosește doar la criză/decizie urgentă. Altminteri mută spre Collaborating.", "Use only in a crisis/urgent decision. Otherwise move toward Collaborating.") });
+    if (s.assertiveness < 30 && s.cooperativeness < 30) d.push({ type: "warn", title: L("Intervenție Avoiding — grupul simte lipsa", "Avoiding intervention — the group feels the absence"), detail: L("Eviti conflictul, dar grupul rămâne blocat.", "You avoid conflict, but the group stays stuck."), fix: L("Crește una din axe. Cel mai safe: Collaborating (ambele sus).", "Raise one of the axes. Safest: Collaborating (both high).") });
+    if (s.taskInstruction < 30 && s.groupSize === "large" && s.freedomControl < 30) d.push({ type: "risk", title: L("Instrucțiuni fuzzy + grup mare + libertate = haos", "Fuzzy instructions + large group + freedom = chaos"), detail: L("Fiecare înțelege altceva.", "Everyone understands something different."), fix: L("Fă instrucțiunea precisă sau împarte în grupuri mici cu brief clar.", "Make the instruction precise or split into small groups with a clear brief.") });
+    if (s.sponsorInfluence > 65 && s.responsibilityDecision < 40) d.push({ type: "warn", title: L("Sponsor influent + Decizie la facilitator = conflict de rol", "Influential sponsor + Decision with facilitator = role conflict"), detail: L("Sponsorul trage sfori, tu ești tras la răspundere.", "The sponsor pulls the strings, you're held accountable."), fix: L("Clarifică contractul: DECISION → la participanți/sponsor, tu ții procesul.", "Clarify the contract: DECISION → participants/sponsor, you hold the process.") });
+    if (s.inclusionNeuro < 40 && s.extraIntro < 30) d.push({ type: "tip", title: L("Neurodiversitate low — risc design extravert", "Low neurodiversity — risk of an extravert design"), detail: L("Design-ul favorizează extravertiții rapizi.", "The design favours fast extraverts."), fix: L("Adaugă timp de procesare, instrucțiuni scrise, opțiune anonimă.", "Add processing time, written instructions, an anonymous option.") });
+    if (s.liquidTime < -10) d.push({ type: "warn", title: L(`Liquid time ${s.liquidTime} min — ești în urmă`, `Liquid time ${s.liquidTime} min — you're behind`), detail: L("Presiunea timpului va tăia din calitatea închiderii.", "Time pressure will cut into the quality of the closing."), fix: L("Taie o secțiune non-critică acum, păstrează Debrief-ul.", "Cut a non-critical section now, keep the Debrief.") });
+    if (s.liquidTime > 15) d.push({ type: "tip", title: L(`Liquid time +${s.liquidTime} min — ai buffer`, `Liquid time +${s.liquidTime} min — you have a buffer`), detail: L("Poți adânci reflecția sau adăuga un check-out.", "You can deepen the reflection or add a check-out."), fix: L("Folosește buffer-ul pentru Now What concret.", "Use the buffer for a concrete Now What.") });
+    if (s.maturityLevel < 35) d.push({ type: "check", title: L("Maturitate Culture/Strategy — nu e doar un workshop", "Culture/Strategy maturity — it's not just a workshop"), detail: L("Lucrezi la nivel de cultură/strategie, nu doar activitate.", "You're working at culture/strategy level, not just an activity."), fix: L("Asigură follow-up: sponsori, artefacte, ritualuri. Altfel efectul se evaporă.", "Secure follow-up: sponsors, artefacts, rituals. Otherwise the effect evaporates.") });
   }
 
-  if (s.workspace !== "offline") d.push({ type: "check", title: "Check tehnic obligatoriu", detail: `Workspace ${s.workspace.toUpperCase()} — testează audio, breakout, Miro.`, fix: "15 min tech-check cu pilot." });
-  if (s.ventilation < 40) d.push({ type: "check", title: "Ventilație slabă", detail: "CO2 mare = concentrare prăbușită.", fix: "Aerisește la fiecare pauză." });
-  if (d.filter(x => x.type === "risk").length === 0) d.push({ type: "tip", title: "Design coerent ✅", detail: "Nicio incoerență majoră.", fix: "Rulează checklist-ul înainte de livrare." });
+  if (s.workspace !== "offline") d.push({ type: "check", title: L("Check tehnic obligatoriu", "Tech check required"), detail: L(`Workspace ${s.workspace.toUpperCase()} — testează audio, breakout, Miro.`, `Workspace ${s.workspace.toUpperCase()} — test audio, breakouts, Miro.`), fix: L("15 min tech-check cu pilot.", "15-min tech check with a pilot.") });
+  if (s.ventilation < 40) d.push({ type: "check", title: L("Ventilație slabă", "Poor ventilation"), detail: L("CO2 mare = concentrare prăbușită.", "High CO2 = collapsed concentration."), fix: L("Aerisește la fiecare pauză.", "Air the room at every break.") });
+  if (d.filter(x => x.type === "risk").length === 0) d.push({ type: "tip", title: L("Design coerent ✅", "Coherent design ✅"), detail: L("Nicio incoerență majoră.", "No major inconsistencies."), fix: L("Rulează checklist-ul înainte de livrare.", "Run the checklist before delivery.") });
   return d;
 }
 
-function checklist(s: MixerState, isPro: boolean): string[] {
+function checklist(s: MixerState, isPro: boolean, L: Tr): string[] {
   const c: string[] = [];
-  c.push(`Spațiu: Privacy ${s.privacy > 60 ? "privat ✓" : "public — asigură confidențialitate"}, Flex ${s.flexibility > 50 ? "flexibil" : "rigid — cere scaune mobile"}`);
-  if (isPro) c.push(`Hibrid: Participants ${s.workspaceParticipants} · Facilitator ${s.workspaceFacilitator} · Tools ${s.toolsMode} ${s.camerasOn ? "· Camere ON" : "· Camere OFF — pregătește poll proxy"} · Wall space ${s.wallSpace > 60 ? "mult" : "limitat — adu coli mari"}`);
-  c.push(`Logistică: Marker ${s.penThickness > 60 ? "gros" : "subțire — ia 6mm+"} · Muzică ${s.music} vol ${s.volume}% · Look & Feel ${isPro ? (s.lookFeel > 50 ? "rough (autentic)" : "polished") : ""}`);
-  if (isPro) c.push(`Accesibilitate: ${s.accessibility} · Incluziune P${s.inclusionPhysical}/N${s.inclusionNeuro}/S${s.inclusionSocial} · Anonimitate ${s.anonymity > 50 ? "mare — pregătește post-it anonim" : "mică"}`);
-  c.push(`Grup: ${s.groupSize} · Energie ${s.energy} · Mix ${s.groupMix > 60 ? "heterogen" : "omogen"} · Fuel tu ${s.fuelFacilitator}% / grup ${s.fuelParticipants}%`);
-  if (isPro) c.push(`Safe Space ${s.safeSpace} · Stakes ${s.stakes} ${s.safeSpace < 50 && s.stakes > 60 ? "⚠️ RISC — crește siguranța!" : "✓"}`);
-  c.push(`Timp: ${s.timeBox > 70 ? "Ambițios — taie 1 subiect" : "Echilibrat"} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime} buffer` : `${s.liquidTime} în urmă`} · Depth ${s.contentDepth > 60 ? "depth" : "breadth"}`);
-  if (isPro) c.push(`Contract: Sponsor influence ${s.sponsorInfluence} · Decizie ${s.responsibilityDecision > 60 ? "la sponsor/grup" : "la facilitator"} — clarificat?`);
-  c.push(`Închidere: PARC pe ${s.parc.toUpperCase()} → pas concret Now What pentru fiecare`);
+  c.push(L(`Spațiu: Privacy ${s.privacy > 60 ? "privat ✓" : "public — asigură confidențialitate"}, Flex ${s.flexibility > 50 ? "flexibil" : "rigid — cere scaune mobile"}`, `Space: Privacy ${s.privacy > 60 ? "private ✓" : "public — ensure confidentiality"}, Flex ${s.flexibility > 50 ? "flexible" : "rigid — ask for movable chairs"}`));
+  if (isPro) c.push(L(`Hibrid: Participanți ${s.workspaceParticipants} · Facilitator ${s.workspaceFacilitator} · Tools ${s.toolsMode} ${s.camerasOn ? "· Camere ON" : "· Camere OFF — pregătește poll proxy"} · Wall space ${s.wallSpace > 60 ? "mult" : "limitat — adu coli mari"}`, `Hybrid: Participants ${s.workspaceParticipants} · Facilitator ${s.workspaceFacilitator} · Tools ${s.toolsMode} ${s.camerasOn ? "· Cameras ON" : "· Cameras OFF — prepare a proxy poll"} · Wall space ${s.wallSpace > 60 ? "plenty" : "limited — bring large sheets"}`));
+  c.push(L(`Logistică: Marker ${s.penThickness > 60 ? "gros" : "subțire — ia 6mm+"} · Muzică ${s.music} vol ${s.volume}%${isPro ? ` · Look & Feel ${s.lookFeel > 50 ? "rough (autentic)" : "polished"}` : ""}`, `Logistics: Marker ${s.penThickness > 60 ? "thick" : "thin — get 6mm+"} · Music ${s.music} vol ${s.volume}%${isPro ? ` · Look & Feel ${s.lookFeel > 50 ? "rough (authentic)" : "polished"}` : ""}`));
+  if (isPro) c.push(L(`Accesibilitate: ${s.accessibility} · Incluziune P${s.inclusionPhysical}/N${s.inclusionNeuro}/S${s.inclusionSocial} · Anonimitate ${s.anonymity > 50 ? "mare — pregătește post-it anonim" : "mică"}`, `Accessibility: ${s.accessibility} · Inclusion P${s.inclusionPhysical}/N${s.inclusionNeuro}/S${s.inclusionSocial} · Anonymity ${s.anonymity > 50 ? "high — prepare anonymous post-its" : "low"}`));
+  c.push(L(`Grup: ${s.groupSize} · Energie ${s.energy} · Mix ${s.groupMix > 60 ? "heterogen" : "omogen"} · Fuel tu ${s.fuelFacilitator}% / grup ${s.fuelParticipants}%`, `Group: ${s.groupSize} · Energy ${s.energy} · Mix ${s.groupMix > 60 ? "heterogeneous" : "homogeneous"} · Fuel you ${s.fuelFacilitator}% / group ${s.fuelParticipants}%`));
+  if (isPro) c.push(`Safe Space ${s.safeSpace} · Stakes ${s.stakes} ${s.safeSpace < 50 && s.stakes > 60 ? L("⚠️ RISC — crește siguranța!", "⚠️ RISK — raise safety!") : "✓"}`);
+  c.push(L(`Timp: ${s.timeBox > 70 ? "Ambițios — taie 1 subiect" : L("Echilibrat", "Balanced")} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime} buffer` : `${s.liquidTime} în urmă`} · ${s.contentDepth > 60 ? "depth" : "breadth"}`, `Time: ${s.timeBox > 70 ? "Ambitious — cut 1 topic" : "Balanced"} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime} buffer` : `${s.liquidTime} behind`} · ${s.contentDepth > 60 ? "depth" : "breadth"}`));
+  if (isPro) c.push(L(`Contract: Sponsor influence ${s.sponsorInfluence} · Decizie ${s.responsibilityDecision > 60 ? "la facilitator" : "la sponsor/grup"} — clarificat?`, `Contract: Sponsor influence ${s.sponsorInfluence} · Decision ${s.responsibilityDecision > 60 ? "with the facilitator" : "with sponsor/group"} — clarified?`));
+  c.push(L(`Închidere: PARC pe ${s.parc.toUpperCase()} → pas concret Now What pentru fiecare`, `Closing: PARC on ${s.parc.toUpperCase()} → a concrete Now What step for everyone`));
   return c;
 }
 
-function suggestMethods(s: MixerState): { name: string; why: string; when: string }[] {
+function suggestMethods(s: MixerState, L: Tr): { name: string; why: string; when: string }[] {
   const m: { name: string; why: string; when: string }[] = [];
-  if (s.activityGoal === "divergent") { m.push({ name: "1-2-4-All", why: "Divergență fără dominare", when: "Start idei" }); m.push({ name: "25/10 Crowd Sourcing", why: "Filtrează rapid", when: "După divergență" }); }
-  if (s.activityGoal === "groan") { m.push({ name: "What / So What / Now What", why: "Structurează disconfortul", when: "În groan" }); m.push({ name: "TRIZ", why: "Sparge blocajul", when: "Blocaj 'nu se poate'" }); }
-  if (s.activityGoal === "convergent") m.push({ name: "Dot Voting + 15% Solutions", why: "Convergență + acțiune", when: "Ultimele 30 min" });
-  if (s.energy === "low") m.push({ name: "Impromptu Networking", why: "Energie fără cringe", when: "Primele 10 min" });
-  if (s.bodyBrain > 60) m.push({ name: "Yes, And (Improv)", why: "Corp + creativitate", when: "Warm-up" });
-  if (s.extraIntro > 60 || s.anonymity > 60) m.push({ name: "Silent Brainstorm + Conversation Café", why: "Voce introvertiților", when: "Idei sensibile" });
-  if (s.groupMix > 65) m.push({ name: "Fishbowl", why: "Diversitate vizibilă", when: "Teme sensibile" });
-  if (s.safeSpace < 50) m.push({ name: "Conversation Café / Circle Way", why: "Crește siguranța", when: "Subiecte cu miză" });
-  if (m.length === 0) m.push({ name: "World Café", why: "Versatil", when: "Default safe" });
+  if (s.activityGoal === "divergent") { m.push({ name: "1-2-4-All", why: L("Divergență fără dominare", "Divergence without domination"), when: L("Start idei", "Idea kick-off") }); m.push({ name: "25/10 Crowd Sourcing", why: L("Filtrează rapid", "Filters fast"), when: L("După divergență", "After divergence") }); }
+  if (s.activityGoal === "groan") { m.push({ name: "What / So What / Now What", why: L("Structurează disconfortul", "Structures the discomfort"), when: L("În groan", "In the groan") }); m.push({ name: "TRIZ", why: L("Sparge blocajul", "Breaks the deadlock"), when: L("Blocaj 'nu se poate'", "'It can't be done' block") }); }
+  if (s.activityGoal === "convergent") m.push({ name: "Dot Voting + 15% Solutions", why: L("Convergență + acțiune", "Convergence + action"), when: L("Ultimele 30 min", "Last 30 min") });
+  if (s.energy === "low") m.push({ name: "Impromptu Networking", why: L("Energie fără cringe", "Energy without cringe"), when: L("Primele 10 min", "First 10 min") });
+  if (s.bodyBrain > 60) m.push({ name: "Yes, And (Improv)", why: L("Corp + creativitate", "Body + creativity"), when: "Warm-up" });
+  if (s.extraIntro > 60 || s.anonymity > 60) m.push({ name: "Silent Brainstorm + Conversation Café", why: L("Voce introvertiților", "A voice for introverts"), when: L("Idei sensibile", "Sensitive ideas") });
+  if (s.groupMix > 65) m.push({ name: "Fishbowl", why: L("Diversitate vizibilă", "Visible diversity"), when: L("Teme sensibile", "Sensitive topics") });
+  if (s.safeSpace < 50) m.push({ name: "Conversation Café / Circle Way", why: L("Crește siguranța", "Raises safety"), when: L("Subiecte cu miză", "High-stakes topics") });
+  if (m.length === 0) m.push({ name: "World Café", why: L("Versatil", "Versatile"), when: L("Default safe", "Safe default") });
   return m.slice(0, 4);
 }
 
@@ -342,9 +344,9 @@ const INFO_DATA: Record<string, { title: string; what: string; why: string; how:
 
 // ─── INFO MODAL ─────────────────────────────────────────────
 function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   if (!infoKey || !INFO_DATA[infoKey]) return null;
-  const d = INFO_DATA[infoKey];
+  const d = (lang === "en" && INFO_DATA_EN[infoKey]) || INFO_DATA[infoKey];
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
@@ -367,6 +369,7 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
 
 // ─── ENGAGEMENT MAP ───────────────────────────────────────
 function EngagementMap({ points, onChange }: { points: { x: number; y: number; id: number }[]; onChange: (pts: { x: number; y: number; id: number }[]) => void }) {
+  const L = useL();
   const [dragId, setDragId] = useState<number | null>(null);
   const ref = useState(() => ({ current: null as HTMLDivElement | null }))[0];
 
@@ -424,15 +427,15 @@ function EngagementMap({ points, onChange }: { points: { x: number; y: number; i
             {p.id % 100}
           </div>
         ))}
-        <div className="absolute bottom-1 right-1 text-[8px] text-[#8b92a8] bg-black/50 px-1 rounded">click = adaugă · drag = mută</div>
+        <div className="absolute bottom-1 right-1 text-[8px] text-[#8b92a8] bg-black/50 px-1 rounded">{L("click = adaugă · drag = mută", "click = add · drag = move")}</div>
       </div>
       <div className="flex gap-1.5">
-        <button onClick={() => onChange(points.slice(0, -1))} disabled={points.length === 0} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8] disabled:opacity-40">− scoate</button>
-        <button onClick={() => onChange([])} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8]">resetează</button>
-        <span className="text-[10px] text-[#8b92a8] flex items-center">{points.length} puncte</span>
+        <button onClick={() => onChange(points.slice(0, -1))} disabled={points.length === 0} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8] disabled:opacity-40">{L("− scoate", "− remove")}</button>
+        <button onClick={() => onChange([])} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8]">{L("resetează", "reset")}</button>
+        <span className="text-[10px] text-[#8b92a8] flex items-center">{points.length} {L("puncte", "points")}</span>
       </div>
       <div className="text-[10px] leading-tight text-[#8b92a8] bg-[#0f1115] rounded p-1.5 border border-[#1e222b]">
-        <span className="text-[#22c55e] font-bold">Sus-dreapta = ideal</span> (engaged + supportive). <span className="text-[#ef4444] font-bold">Jos-stânga = alarmă</span> (disengaged + resistant) → oprește și adresează.
+        <span className="text-[#22c55e] font-bold">{L("Sus-dreapta = ideal", "Top-right = ideal")}</span> (engaged + supportive). <span className="text-[#ef4444] font-bold">{L("Jos-stânga = alarmă", "Bottom-left = alarm")}</span> (disengaged + resistant) {L("→ oprește și adresează.", "→ stop and address it.")}
       </div>
     </div>
   );
@@ -562,10 +565,11 @@ function Module({ title, children, accent, pro, infoKey, onInfo }: { title: stri
 
 // ─── MAIN ───────────────────────────────────────────────────
 export default function FacilitationMixer() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const L = useL();
   const [isPro, setIsPro] = useState(true);
   const [state, setState] = useState<MixerState>(DEFAULT_STATE);
-  const [name, setName] = useState("Design nou — 23.08.2026");
+  const [name, setName] = useState("");
   const [showCheck, setShowCheck] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [now, setNow] = useState<string>("");
@@ -578,9 +582,9 @@ export default function FacilitationMixer() {
     return () => clearInterval(t);
   }, []);
 
-  const diagnostics = useMemo(() => analyze(state, isPro), [state, isPro]);
-  const checks = useMemo(() => checklist(state, isPro), [state, isPro]);
-  const methods = useMemo(() => suggestMethods(state), [state]);
+  const diagnostics = useMemo(() => analyze(state, isPro, L), [state, isPro, L]);
+  const checks = useMemo(() => checklist(state, isPro, L), [state, isPro, L]);
+  const methods = useMemo(() => suggestMethods(state, L), [state, L]);
   const risks = diagnostics.filter((d) => d.type === "risk");
   const warns = diagnostics.filter((d) => d.type === "warn");
   const tips = diagnostics.filter((d) => d.type === "tip");
@@ -605,12 +609,15 @@ export default function FacilitationMixer() {
   const upd = <K extends keyof MixerState>(k: K, v: MixerState[K]) => setState((s) => ({ ...s, [k]: v }));
 
   const generatePdf = () => {
-    const playbook = getFacilitationPlaybook(state);
-    const personalTips = getPersonalTips(state, false);
+    const playbook = getFacilitationPlaybook(state, lang);
+    const personalTips = getPersonalTips(state, false, lang);
+    const title = name || t.newDesign;
+    const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const locale = lang === "en" ? "en-GB" : "ro-RO";
     const w = window.open("", "_blank");
     if (!w) return;
     const html = `
-      <html><head><title>${name}</title><style>
+      <html lang="${lang}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
         body{font-family:system-ui,sans-serif;padding:28px;color:#111;max-width:900px;margin:auto;line-height:1.5}
         h1{font-size:22px;margin:0} h2{font-size:13px;letter-spacing:0.08em;color:#ff8c2a;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:6px}
         h3{font-size:12px;margin:14px 0 6px;color:#333}
@@ -630,74 +637,76 @@ export default function FacilitationMixer() {
         ul{font-size:11px;line-height:1.6}
         .footer{margin-top:24px;padding:12px;border:1px dashed #ff8c2a;border-radius:8px;background:#fff7ed;font-size:10px;color:#9a3412}
       </style></head><body>
-        <h1>FACILITATION MIXER ${isPro ? "PRO 3.1" : "2.0"} — ${name}</h1>
-        <div style="color:#666;font-size:11px">Generat ${new Date().toLocaleString("ro-RO")} · Playbook personalizat inclus</div>
+        <h1>FACILITATION MIXER ${isPro ? "PRO 3.1" : "2.0"} — ${esc(title)}</h1>
+        <div style="color:#666;font-size:11px">${L("Generat", "Generated")} ${new Date().toLocaleString(locale)} · ${L("Playbook personalizat inclus", "Personalised playbook included")}</div>
 
         <h2>MONITOR</h2>
         <div class="grid">
-          <div class="box"><h3>ENERGIE & SIGURANȚĂ</h3>
+          <div class="box"><h3>${L("ENERGIE & SIGURANȚĂ", "ENERGY & SAFETY")}</h3>
             <div class="row"><span>Fuel facilitator</span><b>${state.fuelFacilitator}%</b></div>
-            <div class="row"><span>Fuel participanți</span><b>${state.fuelParticipants}%</b></div>
+            <div class="row"><span>${L("Fuel participanți", "Participant fuel")}</span><b>${state.fuelParticipants}%</b></div>
             <div class="row"><span>Safe Space</span><b>${state.safeSpace}</b></div>
             <div class="row"><span>Stakes</span><b>${state.stakes}</b></div>
             <div class="row"><span>Liquid Time</span><b>${state.liquidTime > 0 ? "+" : ""}${state.liquidTime} min</b></div>
           </div>
-          <div class="box"><h3>FOCUS & PROGRES</h3>
-            <div class="row"><span>Focus order</span><b>${state.focusOrder < 40 ? "1st order (observație)" : "2nd order (interpretare)"}</b></div>
+          <div class="box"><h3>${L("FOCUS & PROGRES", "FOCUS & PROGRESS")}</h3>
+            <div class="row"><span>Focus order</span><b>${state.focusOrder < 40 ? L("1st order (observație)", "1st order (observation)") : L("2nd order (interpretare)", "2nd order (interpretation)")}</b></div>
             <div class="row"><span>Harmony/Progress</span><b>${state.harmony}/${state.progress}</b></div>
-            <div class="row"><span>Intervenție</span><b>Assert ${state.assertiveness} · Coop ${state.cooperativeness}</b></div>
-            <div class="row"><span>Engagement Map</span><b>${state.engagementPoints.length} puncte</b></div>
+            <div class="row"><span>${L("Intervenție", "Intervention")}</span><b>Assert ${state.assertiveness} · Coop ${state.cooperativeness}</b></div>
+            <div class="row"><span>Engagement Map</span><b>${state.engagementPoints.length} ${L("puncte", "points")}</b></div>
           </div>
         </div>
 
-        <h2>SETĂRI CONSOLĂ</h2>
+        <h2>${L("SETĂRI CONSOLĂ", "CONSOLE SETTINGS")}</h2>
         <div class="grid">
-          <div class="box"><h3>01 PREZENȚĂ</h3>
+          <div class="box"><h3>${L("01 PREZENȚĂ", "01 PRESENCE")}</h3>
             <div class="row"><span>Relative Status</span><b>${state.relativeStatus}</b></div>
             <div class="row"><span>Charisma Cat/Dog</span><b>${state.charismaCat}/${state.charismaDog}</b></div>
             <div class="row"><span>Listening/Asking</span><b>${state.listening}/${state.asking}</b></div>
-            ${isPro ? `<div class="row"><span>Intervenție</span><b>${state.assertiveness}/${state.cooperativeness}</b></div><div class="row"><span>Task Instruction</span><b>${state.taskInstruction < 40 ? "Fuzzy" : "Precis"}</b></div>` : ""}
+            ${isPro ? `<div class="row"><span>${L("Intervenție", "Intervention")}</span><b>${state.assertiveness}/${state.cooperativeness}</b></div><div class="row"><span>Task Instruction</span><b>${state.taskInstruction < 40 ? "Fuzzy" : L("Precis", "Precise")}</b></div>` : ""}
           </div>
-          <div class="box"><h3>02 SPAȚIU</h3>
+          <div class="box"><h3>${L("02 SPAȚIU", "02 SPACE")}</h3>
             <div class="row"><span>Workspace</span><b>${state.workspace}</b></div>
             ${isPro ? `<div class="row"><span>Hibrid P/F/T</span><b>${state.workspaceParticipants}/${state.workspaceFacilitator}/${state.toolsMode}</b></div><div class="row"><span>Online</span><b>Literacy ${state.digitalLiteracy} · Restr ${state.technicalRestrictions} · ${state.collaborationSyncAsync < 40 ? "Sync" : "Async"}</b></div>` : ""}
             <div class="row"><span>Space</span><b>Privacy ${state.privacy} · Light ${state.lighting > 50 ? "natural" : "artificial"}</b></div>
           </div>
-          <div class="box"><h3>03 ACTIVITATE</h3>
+          <div class="box"><h3>${L("03 ACTIVITATE", "03 ACTIVITY")}</h3>
             <div class="row"><span>PARC/Goal</span><b>${state.parc}/${state.activityGoal}</b></div>
             <div class="row"><span>Freedom↔Control</span><b>${state.freedomControl}</b></div>
             <div class="row"><span>Body/Brain/Dynamic</span><b>${state.bodyBrain}/${state.dynamicStatic}</b></div>
           </div>
-          <div class="box"><h3>04 GRUP & CONTRACT</h3>
+          <div class="box"><h3>${L("04 GRUP & CONTRACT", "04 GROUP & CONTRACT")}</h3>
             <div class="row"><span>Group</span><b>${state.groupSize} · ${state.energy} · Mix ${state.groupMix}</b></div>
             <div class="row"><span>Time/Content</span><b>Box ${state.timeBox} · Depth ${state.contentDepth}</b></div>
-            ${isPro ? `<div class="row"><span>Incluziune P/N/S</span><b>${state.inclusionPhysical}/${state.inclusionNeuro}/${state.inclusionSocial} · Anon ${state.anonymity}</b></div>` : ""}
+            ${isPro ? `<div class="row"><span>${L("Incluziune P/N/S", "Inclusion P/N/S")}</span><b>${state.inclusionPhysical}/${state.inclusionNeuro}/${state.inclusionSocial} · Anon ${state.anonymity}</b></div>` : ""}
           </div>
         </div>
 
         <h2>DIAGNOSTIC</h2>
         ${diagnostics.map(d => `<div class="${d.type === "risk" ? "risk" : d.type === "warn" ? "warn" : "tip"}"><b>${d.title}</b><br>${d.detail}${d.fix ? `<br><i>→ ${d.fix}</i>` : ""}</div>`).join("")}
 
-        <h2>PLAYBOOK PERSONALIZAT — 3 activități pentru tine</h2>
-        <div style="font-size:11px;color:#666;margin-bottom:8px">Selectate automat în funcție de scopul (${state.activityGoal}), energia (${state.energy}), mix (${state.groupMix > 60 ? "heterogen" : "omogen"}) și safe space (${state.safeSpace}). Timp total ~ ${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.</div>
+        <h2>${L("PLAYBOOK PERSONALIZAT — 3 activități pentru tine", "PERSONALISED PLAYBOOK — 3 activities for you")}</h2>
+        <div style="font-size:11px;color:#666;margin-bottom:8px">${L(`Selectate automat în funcție de scopul (${state.activityGoal}), energia (${state.energy}), mix (${state.groupMix > 60 ? "heterogen" : "omogen"}) și safe space (${state.safeSpace}). Timp total ~ ${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`, `Picked automatically for your goal (${state.activityGoal}), energy (${state.energy}), mix (${state.groupMix > 60 ? "heterogeneous" : "homogeneous"}) and safe space (${state.safeSpace}). Total time ~ ${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`)}</div>
         ${playbook.map(a => `
           <div class="activity">
             <h3>${a.name} <span style="font-size:10px;font-weight:normal;color:#666;border:1px solid #e5e7eb;border-radius:99px;padding:1px 6px;margin-left:6px">${a.tag}</span></h3>
-            <div class="meta"><b>Când:</b> ${a.when} · <b>Timp:</b> ${a.time} · <b>Grup:</b> ${a.group} · <b>Materiale:</b> ${a.materials}</div>
+            <div class="meta"><b>${L("Când", "When")}:</b> ${a.when} · <b>${L("Timp", "Time")}:</b> ${a.time} · <b>${L("Grup", "Group")}:</b> ${a.group} · <b>${L("Materiale", "Materials")}:</b> ${a.materials}</div>
             <ol class="steps">${a.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-            <div style="background:#f0f9ff;border-left:3px solid #0ea5e9;padding:6px 10px;border-radius:6px;font-size:11px"><b>💡 Tip facilitare:</b> ${a.facilitationTip}</div>
+            <div style="background:#f0f9ff;border-left:3px solid #0ea5e9;padding:6px 10px;border-radius:6px;font-size:11px"><b>💡 ${L("Tip facilitare", "Facilitation tip")}:</b> ${a.facilitationTip}</div>
           </div>
         `).join("")}
 
-        ${personalTips.length ? `<h3>Sfaturi personalizate pentru designul tău</h3><div class="tipbox"><ul>${personalTips.map(t=>`<li>${t}</li>`).join("")}</ul></div>` : ""}
+        ${personalTips.length ? `<h3>${L("Sfaturi personalizate pentru designul tău", "Personal tips for your design")}</h3><div class="tipbox"><ul>${personalTips.map(t=>`<li>${t}</li>`).join("")}</ul></div>` : ""}
 
-        <h2>CHECKLIST SALĂ (bifează înainte de livrare)</h2><ul>${checks.map(c => `<li>${c}</li>`).join("")}</ul>
+        <h2>${L("CHECKLIST SALĂ (bifează înainte de livrare)", "ROOM CHECKLIST (tick before delivery)")}</h2><ul>${checks.map(c => `<li>${c}</li>`).join("")}</ul>
 
         <div class="footer">
-          <b>Cum folosești playbook-ul:</b> 1) Alege 1 activitate de deschidere + 1 de lucru + 1 de închidere din cele 3 de mai sus. 2) Rezervă timp pentru Groan Zone dacă e în plan. 3) După workshop, revino în Mixer și mută FUEL + Engagement Map ca să vezi ce ai învățat.<br><br>
-          <b>Vrei mai multe resurse?</b> Abonează-te la newsletter-ul de facilitare — primești lunar un nou playbook + studii de caz. Dacă te-ai abonat deja, verifică emailul (inclusiv spam).
+          ${L(
+            `<b>Cum folosești playbook-ul:</b> 1) Alege 1 activitate de deschidere + 1 de lucru + 1 de închidere din cele 3 de mai sus. 2) Rezervă timp pentru Groan Zone dacă e în plan. 3) După workshop, revino în Mixer și mută FUEL + Engagement Map ca să vezi ce ai învățat.<br><br><b>Vrei mai multe resurse?</b> Abonează-te la newsletter-ul de facilitare — primești lunar un nou playbook + studii de caz.`,
+            `<b>How to use the playbook:</b> 1) Pick 1 opening + 1 working + 1 closing activity from the 3 above. 2) Leave time for the Groan Zone if it's in the plan. 3) After the workshop, come back to the Mixer and move FUEL + the Engagement Map to see what you learned.<br><br><b>Want more resources?</b> Subscribe to the facilitation newsletter — a new playbook + case studies every month.`
+          )}
         </div>
-        <div style="margin-top:10px;font-size:9px;color:#999">Bazat pe Facilitool (Co-Creation School), licență CC BY 4.0 — cocreationschool.com/facilitool</div>
+        <div style="margin-top:10px;font-size:9px;color:#999">${L("Bazat pe Facilitool (Co-Creation School), licență CC BY 4.0", "Based on Facilitool (Co-Creation School), licensed CC BY 4.0")} — cocreationschool.com/facilitool</div>
       </body></html>`;
     w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300);
   };
@@ -736,10 +745,10 @@ export default function FacilitationMixer() {
               <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-white text-[#111]" : "text-[#8b92a8] hover:text-white"}`}>2.0 Classic</button>
               <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-[#ff8c2a] text-[#111]" : "text-[#8b92a8] hover:text-white"}`}>3.1 PRO</button>
             </div>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-[#ff8c2a]" placeholder={t.designName} />
+            <input value={name} onChange={(e) => setName(e.target.value)} className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-[#ff8c2a]" placeholder={t.newDesign} aria-label={t.designName} />
             <select onChange={(e) => { if (e.target.value) applyPreset(e.target.value); e.target.value = ""; }} defaultValue="" className="bg-[#1a1d24] border border-[#2e3440] rounded-lg px-2.5 py-2 text-sm text-[#8b92a8]">
               <option value="" disabled>{t.presetsSelect}</option>
-              {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+              {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{L(p.label, p.labelEn ?? p.label)}</option>)}
             </select>
             <button onClick={save} className="px-3.5 py-2 rounded-lg bg-[#1a1d24] border border-[#2e3440] text-sm font-semibold hover:border-[#3a4152] transition">{t.save} {savedAt && <span className="text-[#2dd4a0]">· {savedAt}</span>}</button>
             <button onClick={exportPDF} className="px-4 py-2 rounded-lg bg-[#ff8c2a] text-[#111] text-sm font-black hover:bg-[#ff9a3d] transition shadow-[0_0_12px_rgba(255,140,42,0.4)]">{t.exportPdf}</button>
@@ -749,7 +758,7 @@ export default function FacilitationMixer() {
         </div>
         <div className="max-w-[1680px] mx-auto px-4 pb-2 flex gap-2 text-[11px] text-[#8b92a8] flex-wrap">
           <span className="hidden md:inline">{t.presets}:</span>
-          {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => applyPreset(k)} className="px-2 py-1 rounded-full bg-[#1a1d24] border border-[#2e3440] hover:border-[#ff8c2a]/50 hover:text-white transition text-[11px]">{p.label}</button>)}
+          {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => applyPreset(k)} className="px-2 py-1 rounded-full bg-[#1a1d24] border border-[#2e3440] hover:border-[#ff8c2a]/50 hover:text-white transition text-[11px]">{L(p.label, p.labelEn ?? p.label)}</button>)}
           <span className="ml-auto hidden lg:inline">{t.proHint}</span>
         </div>
       </header>
@@ -772,13 +781,13 @@ export default function FacilitationMixer() {
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FOCUS <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="1st order" high="2nd order" value={state.focusOrder} onChange={(v) => upd("focusOrder", v)} />
-                <div className="text-[10px] text-[#8b92a8] leading-tight">{state.focusOrder < 40 ? "Observi ce se întâmplă" : "Interpretezi ce înseamnă"}</div>
+                <div className="text-[10px] text-[#8b92a8] leading-tight">{state.focusOrder < 40 ? L("Observi ce se întâmplă", "You observe what's happening") : L("Interpretezi ce înseamnă", "You interpret what it means")}</div>
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">FUEL <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <div className="text-[9px] text-[#8b92a8] text-center">TU</div>
+                    <div className="text-[9px] text-[#8b92a8] text-center">{L("TU", "YOU")}</div>
                     <div className="h-16 bg-[#1a1d24] rounded-full border border-[#1e222b] relative overflow-hidden mx-auto w-6">
                       <div className="absolute bottom-0 left-0 right-0 rounded-full" style={{ height: `${state.fuelFacilitator}%`, background: state.fuelFacilitator < 30 ? "#ef4444" : state.fuelFacilitator < 60 ? "#f59e0b" : "#22c55e" }} />
                     </div>
@@ -786,7 +795,7 @@ export default function FacilitationMixer() {
                     <div className="text-[9px] text-center font-bold" style={{ color: state.fuelFacilitator < 30 ? "#ef4444" : "#8b92a8" }}>{state.fuelFacilitator}%</div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-[#8b92a8] text-center">GRUP</div>
+                    <div className="text-[9px] text-[#8b92a8] text-center">{L("GRUP", "GROUP")}</div>
                     <div className="h-16 bg-[#1a1d24] rounded-full border border-[#1e222b] relative overflow-hidden mx-auto w-6">
                       <div className="absolute bottom-0 left-0 right-0 rounded-full" style={{ height: `${state.fuelParticipants}%`, background: state.fuelParticipants < 30 ? "#ef4444" : state.fuelParticipants < 60 ? "#f59e0b" : "#22c55e" }} />
                     </div>
@@ -799,7 +808,7 @@ export default function FacilitationMixer() {
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">SAFE SPACE / STAKES <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="safe low" high="safe high" value={state.safeSpace} onChange={(v) => upd("safeSpace", v)} />
                 <HSlider low="stakes low" high="stakes high" value={state.stakes} onChange={(v) => upd("stakes", v)} />
-                {state.safeSpace < 40 && state.stakes > 60 && <div className="text-[10px] font-bold text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/30 rounded px-1.5 py-1">⚠️ Tăcere probabilă</div>}
+                {state.safeSpace < 40 && state.stakes > 60 && <div className="text-[10px] font-bold text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/30 rounded px-1.5 py-1">{L("⚠️ Tăcere probabilă", "⚠️ Silence likely")}</div>}
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">ENGAGEMENT MAP <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
@@ -813,11 +822,11 @@ export default function FacilitationMixer() {
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 flex flex-col items-center justify-center gap-1">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8]">CLOCK</div>
                 <div className="font-mono text-xl font-black tracking-widest bg-black border border-[#22c55e]/30 text-[#22c55e] rounded px-3 py-1">{now}</div>
-                <div className="text-[10px] text-[#8b92a8]">Liquid {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min · {state.liquidTime < -10 ? "în urmă" : state.liquidTime > 10 ? "buffer" : "la timp"}</div>
-                <div className="text-[9px] text-[#8b92a8] text-center leading-tight">Timpul anunțat vs real.</div>
+                <div className="text-[10px] text-[#8b92a8]">Liquid {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min · {state.liquidTime < -10 ? L("în urmă", "behind") : state.liquidTime > 10 ? "buffer" : L("la timp", "on time")}</div>
+                <div className="text-[9px] text-[#8b92a8] text-center leading-tight">{L("Timpul anunțat vs real.", "Announced vs actual time.")}</div>
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">INTERVENȚIE <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{L("INTERVENȚIE", "INTERVENTION")} <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
                 <div className={`text-xs font-black px-2 py-1 rounded text-center border ${interventionLabel.includes("Collaborating") ? "bg-[#22c55e] text-white border-[#22c55e]" : interventionLabel === "Competing" ? "bg-[#ef4444] text-white border-[#ef4444]" : "bg-[#1a1d24] text-[#ffd166] border-[#2e3440]"}`}>{interventionLabel}</div>
                 <div className="text-[10px] text-[#8b92a8] leading-tight">Assert {state.assertiveness} · Coop {state.cooperativeness}</div>
               </div>
@@ -874,14 +883,14 @@ export default function FacilitationMixer() {
             <div className="text-[11px] font-black tracking-[0.14em] text-[#ff8c2a] border-b border-[#1e222b] pb-2">01 — ACTEUR</div>
             <Module title="Relative Status" infoKey="Relative Status" onInfo={setInfoKey}>
               <HSlider low="LOW" high="HIGH" value={state.relativeStatus} onChange={(v) => upd("relativeStatus", v)} />
-              <div className="text-[11px] text-[#8b92a8] bg-[#0f1115] rounded-lg p-2 border border-[#1e222b]"><b className="text-[#e8eaf0]">{state.relativeStatus < 35 ? "LOW" : state.relativeStatus > 65 ? "HIGH" : "MID"}</b> — {state.relativeStatus < 35 ? "Aproape, cald" : state.relativeStatus > 65 ? "Autoritate, ții sala" : "Echilibrat"}</div>
+              <div className="text-[11px] text-[#8b92a8] bg-[#0f1115] rounded-lg p-2 border border-[#1e222b]"><b className="text-[#e8eaf0]">{state.relativeStatus < 35 ? "LOW" : state.relativeStatus > 65 ? "HIGH" : "MID"}</b> — {state.relativeStatus < 35 ? L("Aproape, cald", "Close, warm") : state.relativeStatus > 65 ? L("Autoritate, ții sala", "Authority, you hold the room") : L("Echilibrat", "Balanced")}</div>
             </Module>
             <Module title="Charisma Model" infoKey="Charisma Model" onInfo={setInfoKey}>
               <div className="grid grid-cols-2 gap-3">
                 <div><div className="text-[10px] font-bold text-[#8b92a8]">CAT</div><HSlider low="low" high="hi" value={state.charismaCat} onChange={(v) => upd("charismaCat", v)} /></div>
                 <div><div className="text-[10px] font-bold text-[#8b92a8]">DOG</div><HSlider low="low" high="hi" value={state.charismaDog} onChange={(v) => upd("charismaDog", v)} /></div>
               </div>
-              <div className={`text-[11px] px-2 py-1 rounded-full border font-bold text-center ${state.charismaCat > 55 && state.charismaDog > 55 ? "bg-[#22c55e] text-white border-[#22c55e]" : "bg-[#0f1115] text-[#8b92a8] border-[#2e3440]"}`}>{state.charismaCat > 55 && state.charismaDog > 55 ? "CHARISMA ✓" : "Calibrează"}</div>
+              <div className={`text-[11px] px-2 py-1 rounded-full border font-bold text-center ${state.charismaCat > 55 && state.charismaDog > 55 ? "bg-[#22c55e] text-white border-[#22c55e]" : "bg-[#0f1115] text-[#8b92a8] border-[#2e3440]"}`}>{state.charismaCat > 55 && state.charismaDog > 55 ? "CHARISMA ✓" : L("Calibrează", "Calibrate")}</div>
             </Module>
             {isPro && (
               <Module title="Intervention Strategies" pro accent infoKey="Intervention Strategies" onInfo={setInfoKey}>
@@ -898,7 +907,7 @@ export default function FacilitationMixer() {
             <Module title="Asking Questions" infoKey="Asking Questions" onInfo={setInfoKey}>
               <ButtonGroup value={state.asking} onChange={(v) => upd("asking", v as Asking)} options={[{ v: "closed", label: "CLOSED" }, { v: "open", label: "OPEN" }, { v: "kickass", label: "KICK-ASS" }]} />
             </Module>
-            {isPro && <Module title="Task Instruction" pro infoKey="Task Instruction" onInfo={setInfoKey}><HSlider low="FUZZY — invită interpretare" high="PRECISE — invită compliance" value={state.taskInstruction} onChange={(v) => upd("taskInstruction", v)} /></Module>}
+            {isPro && <Module title="Task Instruction" pro infoKey="Task Instruction" onInfo={setInfoKey}><HSlider low={L("FUZZY — invită interpretare", "FUZZY — invites interpretation")} high={L("PRECISE — invită compliance", "PRECISE — invites compliance")} value={state.taskInstruction} onChange={(v) => upd("taskInstruction", v)} /></Module>}
           </div>
 
           {/* COL 2 — STAGE PHYSICAL */}
@@ -907,8 +916,8 @@ export default function FacilitationMixer() {
             <Module title={isPro ? "Workspace (PRO)" : "Workspace"} infoKey="Workspace" onInfo={setInfoKey}>
               {isPro ? (
                 <div className="space-y-2">
-                  <div><div className="text-[10px] font-bold text-[#8b92a8]">Participants' space</div><ButtonGroup value={state.workspaceParticipants} onChange={(v) => upd("workspaceParticipants", v as Workspace)} options={[{ v: "online", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "offline", label: "DIGITAL" }]} /></div>
-                  <div><div className="text-[10px] font-bold text-[#8b92a8]">Facilitator's location</div><ButtonGroup value={state.workspaceFacilitator} onChange={(v) => upd("workspaceFacilitator", v as Workspace)} options={[{ v: "online", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "offline", label: "DIGITAL" }]} /></div>
+                  <div><div className="text-[10px] font-bold text-[#8b92a8]">{"Participants' space"}</div><ButtonGroup value={state.workspaceParticipants} onChange={(v) => upd("workspaceParticipants", v as Workspace)} options={[{ v: "online", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "offline", label: "DIGITAL" }]} /></div>
+                  <div><div className="text-[10px] font-bold text-[#8b92a8]">{"Facilitator's location"}</div><ButtonGroup value={state.workspaceFacilitator} onChange={(v) => upd("workspaceFacilitator", v as Workspace)} options={[{ v: "online", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "offline", label: "DIGITAL" }]} /></div>
                   <div><div className="text-[10px] font-bold text-[#8b92a8]">Tools</div><ButtonGroup value={state.toolsMode} onChange={(v) => upd("toolsMode", v as Workspace)} options={[{ v: "online", label: "PHYSICAL" }, { v: "mixed", label: "MIXED" }, { v: "offline", label: "DIGITAL" }]} /></div>
                 </div>
               ) : (
@@ -958,7 +967,7 @@ export default function FacilitationMixer() {
             </Module>
             <Module title="Motivation Focus" infoKey="Motivation Focus" onInfo={setInfoKey}>
               <ButtonGroup value={state.motivation} onChange={(v) => upd("motivation", v as Motivation)} options={[{ v: "lizard", label: "🦎 LIZARD" }, { v: "monkey", label: "🐒 MONKEY" }, { v: "me", label: "🧑 ME" }]} />
-              <div className="text-[11px] text-[#8b92a8]">{state.motivation === "lizard" ? "Siguranță" : state.motivation === "monkey" ? "Apartenență" : "Sens"}</div>
+              <div className="text-[11px] text-[#8b92a8]">{state.motivation === "lizard" ? L("Siguranță", "Safety") : state.motivation === "monkey" ? L("Apartenență", "Belonging") : L("Sens", "Meaning")}</div>
             </Module>
           </div>
 
@@ -976,7 +985,7 @@ export default function FacilitationMixer() {
             <Module title="Time + Content" accent infoKey="Time + Content" onInfo={setInfoKey}>
               <HSlider label="TIME BOX" low="generous" high="ambitious" value={state.timeBox} onChange={(v) => upd("timeBox", v)} />
               <HSlider label="CONTENT" low="breadth" high="depth" value={state.contentDepth} onChange={(v) => upd("contentDepth", v)} />
-              <HSlider label="AUDIENȚĂ" low="extraversion" high="introversion" value={state.extraIntro} onChange={(v) => upd("extraIntro", v)} />
+              <HSlider label={L("AUDIENȚĂ", "AUDIENCE")} low="extraversion" high="introversion" value={state.extraIntro} onChange={(v) => upd("extraIntro", v)} />
               <HSlider label="FOCUS" low="quantity" high="quality" value={state.qtyQuality} onChange={(v) => upd("qtyQuality", v)} />
               <HSlider label="ATTACHMENT" low="low" high="high" value={state.attachment} onChange={(v) => upd("attachment", v)} />
             </Module>
@@ -1011,7 +1020,7 @@ export default function FacilitationMixer() {
                 <button onClick={() => setIsPro(true)} className="px-3 py-1.5 rounded-lg bg-[#ff8c2a] text-[#111] text-xs font-black">{t.proTeaserCta}</button>
               </div>
             )}
-            {isPro && <Module title="Activity Mode" pro infoKey="Activity Mode" onInfo={setInfoKey}><div className="text-[11px] text-[#8b92a8]">Triunghi: Verbal · Kinesthetic · Graphic</div><div className="flex gap-1"><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">TALKING<br/>READING</span><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">MOVING<br/>DOING</span><span className="flex-1 text-center py-2 rounded bg-[#ff8c2a]/20 border border-[#ff8c2a]/40 text-[10px]">DRAWING<br/>IMAGES</span></div></Module>}
+            {isPro && <Module title="Activity Mode" pro infoKey="Activity Mode" onInfo={setInfoKey}><div className="text-[11px] text-[#8b92a8]">{L("Triunghi: Verbal · Kinesthetic · Graphic", "Triangle: Verbal · Kinesthetic · Graphic")}</div><div className="flex gap-1"><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">TALKING<br/>READING</span><span className="flex-1 text-center py-2 rounded bg-[#0f1115] border border-[#2e3440] text-[10px]">MOVING<br/>DOING</span><span className="flex-1 text-center py-2 rounded bg-[#ff8c2a]/20 border border-[#ff8c2a]/40 text-[10px]">DRAWING<br/>IMAGES</span></div></Module>}
           </div>
 
           {/* COL 6 — CONTRACT (PRO only) */}
@@ -1020,7 +1029,7 @@ export default function FacilitationMixer() {
             <div className="text-[11px] font-black tracking-[0.14em] text-[#ff8c2a] border-b border-[#1e222b] pb-2">06 — CONTRACT</div>
                 <Module title="Maturity Model" pro infoKey="Maturity Model" onInfo={setInfoKey}>
                   <HSlider label="Session maturity" low="Culture / Strategy" high="Moment / Activity" value={state.maturityLevel} onChange={(v) => upd("maturityLevel", v)} />
-                  <div className="text-[10px] text-[#8b92a8] text-center">{state.maturityLevel < 30 ? "Culture — schimbare sistemică" : state.maturityLevel < 60 ? "Project / Workshop" : "Activity / Moment — intervenție punctuală"}</div>
+                  <div className="text-[10px] text-[#8b92a8] text-center">{state.maturityLevel < 30 ? L("Culture — schimbare sistemică", "Culture — systemic change") : state.maturityLevel < 60 ? "Project / Workshop" : L("Activity / Moment — intervenție punctuală", "Activity / Moment — one-off intervention")}</div>
                 </Module>
                 <Module title="Intention" pro infoKey="Intention" onInfo={setInfoKey}><HSlider low="Focus on WORK" high="Focus on PEOPLE" value={state.intentionWorkPeople} onChange={(v) => upd("intentionWorkPeople", v)} /></Module>
                 <Module title="Responsibility / Contract" pro accent infoKey="Responsibility / Contract" onInfo={setInfoKey}>
@@ -1039,7 +1048,7 @@ export default function FacilitationMixer() {
                   <HSlider label="Neurodiversity" low="low" high="high" value={state.inclusionNeuro} onChange={(v) => upd("inclusionNeuro", v)} />
                   <HSlider label="Social" low="low" high="high" value={state.inclusionSocial} onChange={(v) => upd("inclusionSocial", v)} />
                   <HSlider label="Anonymity" low="-" high="+" value={state.anonymity} onChange={(v) => upd("anonymity", v)} />
-                  {state.anonymity > 60 && <div className="text-[11px] bg-[#22c55e]/10 border border-[#22c55e]/20 rounded px-2 py-1 text-[#22c55e]">Anonimitate mare → pregătește instrumente anonime</div>}
+                  {state.anonymity > 60 && <div className="text-[11px] bg-[#22c55e]/10 border border-[#22c55e]/20 rounded px-2 py-1 text-[#22c55e]">{L("Anonimitate mare → pregătește instrumente anonime", "High anonymity → prepare anonymous tools")}</div>}
                 </Module>
           </div>
           )}

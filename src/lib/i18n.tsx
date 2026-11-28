@@ -40,6 +40,8 @@ const DICT = {
     tip: "Tip:",
     gotIt: "Am înțeles",
     credits: "Credite & licență",
+    newDesign: "Design nou",
+    newMeeting: "Ședință nouă",
     // email modal
     emailTitleFac: "Primește playbook-ul personalizat",
     emailTitleMgr: "Primește playbook-ul pentru ședință",
@@ -93,6 +95,8 @@ const DICT = {
     tip: "Tip:",
     gotIt: "Got it",
     credits: "Credits & license",
+    newDesign: "New design",
+    newMeeting: "New meeting",
     emailTitleFac: "Get your personalised playbook",
     emailTitleMgr: "Get your meeting playbook",
     emailSubFac: "The PDF includes a diagnostic, a checklist and 3 step-by-step activities. You download it right away, and by email you get facilitation resources (1–2 a month, unsubscribe anytime).",
@@ -177,4 +181,11 @@ export function InfoButton({ onClick, size = "md" }: { onClick: () => void; size
       {t.guide}
     </button>
   );
+}
+
+// Inline translation helper: L("text RO", "text EN")
+export type L = (ro: string, en: string) => string;
+export function useL(): L {
+  const { lang } = useLang();
+  return (ro, en) => (lang === "en" ? en : ro);
 }
