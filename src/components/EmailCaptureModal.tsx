@@ -87,7 +87,7 @@ export function EmailCaptureModal({
           </div>
           <label className="flex gap-2.5 items-start bg-[#0f1115] border border-[#1e222b] rounded-lg p-2.5 cursor-pointer">
             <input type="checkbox" checked={gdpr} onChange={(e) => setGdpr(e.target.checked)} className="mt-0.5 accent-[#ff8c2a]" />
-            <span className="text-[11px] leading-relaxed text-[#8b92a8]">{t.gdprText} <a href="#" className="underline text-[#cbd5e1]">{t.privacyPolicy}</a>. {t.unsubscribe}</span>
+            <span className="text-[11px] leading-relaxed text-[#8b92a8]">{t.gdprText} <a href="https://facilitare.ro/politica-de-confidentialitate.html" target="_blank" rel="noopener noreferrer" className="underline text-[#cbd5e1]">{t.privacyPolicy}</a>. {t.unsubscribe}</span>
           </label>
           {msg && <div className="text-xs bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#fca5a5] rounded-lg px-3 py-2">{msg}</div>}
         </div>

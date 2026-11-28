@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { EmailCaptureModal } from "@/components/EmailCaptureModal";
 import { getManagerPlaybook, getPersonalTips } from "@/lib/playbook";
-import { useLang, useL, LangSwitch, InfoButton, type L as Tr } from "@/lib/i18n";
+import { useLang, useL, useTr, useVal, LangSwitch, InfoButton, type L as Tr } from "@/lib/i18n";
 import { INFO_M_EN } from "@/lib/content-en";
 
 // ─── TYPES ──────────────────────────────────────────────────
@@ -68,19 +68,19 @@ const PRESETS_M: Record<string, { label: string; labelEn: string; state: Partial
 
 // ─── INFO ───────────────────────────────────────────────────
 const INFO_M: Record<string, { title: string; what: string; why: string; how: string; tip: string }> = {
-  "Scopul ședinței": { title: "Scopul ședinței", what: "De ce te întâlnești: Informare (dai info), Consultare (ceri input), Decizie (alegi), Co-creare (creați împreună).", why: "Majoritatea ședințelor eșuează pentru că scopul nu e clar. Oameni vin să decidă, tu vrei doar să informezi → frustrare.", how: "Alege UNUL singur. Dacă ai 2 scopuri, fă 2 ședințe. Anunță scopul în invite.", tip: "Test: poți completa 'La finalul ședinței vom avea ___'? Dacă nu, scopul nu e clar." },
-  "Output așteptat": { title: "Output așteptat", what: "Ce pleacă cu oamenii: Claritate, Opțiuni, Decizie sau Commitment (cine face ce până când).", why: "Fără output clar, ședința se termină cu 'a fost o discuție faină' și zero acțiune.", how: "Decizie → scrie decizia pe tablă înainte să închizi. Commitment → fiecare zice cu voce tare ce face.", tip: "Scrie output-ul pe tablă de la început. Ține grupul ancorat." },
-  "Miza": { title: "Miza ședinței", what: "Cât de mare e miza: low = exercițiu, high = afectează oameni/buget/strategie.", why: "Miza mare + siguranță mică = tăcere. Oamenii nu riscă idei când pot fi pedepsiți.", how: "Miza mare? Crește Safe Space: anonimitate, reguli, check-in. Sau scade miza: 'azi doar explorăm, nu decidem'.", tip: "Întreabă: 'Ce se întâmplă dacă azi nu decidem?' — calibrezi miza reală." },
+  "Scopul ședinței": { title: "Scopul ședinței", what: "De ce te întâlnești: Informare (dai info), Consultare (ceri input), Decizie (alegi), Co-creare (creați împreună).", why: "Majoritatea ședințelor eșuează pentru că scopul nu e clar. Oameni vin să decidă, tu vrei doar să informezi → frustrare.", how: "Alege UNUL singur. Dacă ai 2 scopuri, fă 2 ședințe. Anunță scopul în invitație.", tip: "Test: poți completa 'La finalul ședinței vom avea ___'? Dacă nu, scopul nu e clar." },
+  "Rezultat așteptat": { title: "Rezultat așteptat", what: "Ce pleacă cu oamenii: claritate, opțiuni, decizie sau angajament (cine face ce până când).", why: "Fără rezultat clar, ședința se termină cu 'a fost o discuție faină' și zero acțiune.", how: "Decizie → scrie decizia pe tablă înainte să închizi. Angajament → fiecare zice cu voce tare ce face.", tip: "Scrie rezultatul pe tablă de la început. Ține grupul ancorat." },
+  "Miza": { title: "Miza ședinței", what: "Cât de mare e miza: mică = exercițiu, mare = afectează oameni/buget/strategie.", why: "Miza mare + siguranță mică = tăcere. Oamenii nu riscă idei când pot fi pedepsiți.", how: "Miza e mare? Fă spațiul mai sigur: anonimitate, reguli, check-in. Sau scade miza: 'azi doar explorăm, nu decidem'.", tip: "Întreabă: 'Ce se întâmplă dacă azi nu decidem?' — calibrezi miza reală." },
   "Rolul meu": { title: "Rolul tău ca lider", what: "Decident (eu decid după consultare), Facilitator (țin procesul, grupul decide), Participant (contribui ca egal), Observator (doar ascult).", why: "Confuzia de rol e cauza #1 de ședințe proaste. Grupul nu știe dacă să te convingă sau să decidă împreună.", how: "Anunță rolul la început: 'Azi sunt facilitator, nu decident — voi ține timpul, voi decideți'. Și respectă-l.", tip: "Cel mai des greșit: zici facilitator, dar decizi tu în ultimele 5 minute." },
   "Cum ascult": { title: "Cum asculți", what: "Soluționez (caut fix), Înțeleg (caut sens), Explorez (caut perspective noi).", why: "Dacă asculți ca să soluționezi când omul vrea să fie înțeles, îl închizi.", how: "Informare → Soluționez. Consultare → Înțeleg. Co-creare → Explorez.", tip: "Întreabă înainte să răspunzi: 'Vrei o soluție sau vrei să te înțeleg?'" },
-  "Status": { title: "Status — cum te prezinți", what: "High = ferm, lent, puține cuvinte, ocupi spațiu. Low = cald, rapid, aproape, lași spațiu.", why: "Status-ul tău setează cine vorbește. High închide, Low deschide.", how: "Decizie cu conflict → High (ții sala). Co-creare → Low (inviti).", tip: "Nu rămâne blocat. Schimbă status-ul în timpul ședinței după nevoie." },
-  "Structura": { title: "Structura conversației", what: "Liber (open, grupul conduce) → Ghidat (tu propui pași) → Strict (timebox pe fiecare punct).", why: "Grup mare + Liber = haos. Grup mic + Strict = sufocare.", how: "5 oameni + 30 min → Ghidat. 10 oameni + decizie → Strict (timebox). 4 oameni + explorare → Liber.", tip: "Începe mai structurat decât crezi. Poți relaxa. Invers e greu." },
-  "Format": { title: "Format", what: "Discuție (vorbit), Scris (silent), Mix (scris → vorbit).", why: "Doar discuție = extrovertiții domină. Doar scris = lent.", how: "Heterogen sau introvertiți → Mix: 3 min scris individual, apoi discuție. Omogen + energie mare → Discuție.", tip: "Regula 1-2-4-All pentru manageri: 1 min singur, 2 min în perechi, 4 min în grup." },
-  "Întrebări": { title: "Tipul întrebărilor", what: "Closed (claritate, da/nu), Open (explorare), Kick-ass (provocare care schimbă perspectiva).", why: "Decizie cu întrebări kick-ass = haos. Co-creare cu întrebări închise = idei puține.", how: "Informare/Decizie → Closed ('Sunteți de acord cu X?'). Consultare/Co-creare → Open/Kick-ass ('Ce am rata dacă alegem X?').", tip: "O întrebare kick-ass are tensiune: 'Ce ne-ar face să regretăm decizia asta în 6 luni?'" },
-  "Cine e în cameră": { title: "Cine e în cameră", what: "Mărime (3-5 / 6-9 / 10+) + Mix (omogen ↔ heterogen).", why: "10 oameni eterogeni + timp scurt = nu poți face consens real.", how: "Heterogen + mulți → împarte în subgrupuri. Omogen + puțini → poți fi mai liber.", tip: "Heterogen nu e doar funcție — e și senioritate, stil, cultură." },
-  "Energia": { title: "Energia grupului", what: "Low (obosit, luni dimineața) / Mid / High (după succes, entuziasm).", why: "Energia determină metoda. Low + discuție lungă = somn.", how: "Low → începe cu check-in scurt + întrebare personală. High → canalizează, nu ține în loc.", tip: "Energia se designează, nu se speră. Pui muzică, mișcare, pauză." },
-  "Timp": { title: "Timp", what: "Generous (puține puncte, profund) ↔ Ambitious (multe puncte, rapid).", why: "Cel mai des fail: 7 puncte în 60 min. Nu e ședință, e maraton de status.", how: "Regula: 1 punct major / 30 min. 60 min = max 2 decizii + 1 informare.", tip: "Ambițios? Taie un punct ACUM, nu în timpul ședinței." },
-  "Siguranță": { title: "Siguranță & Fuel", what: "Safe Space (cât de safe să vorbești) + Fuel (energia ta și a grupului) + Liquid Time.", why: "Fără siguranță, oamenii zic ce vrei să auzi. Fără energie, nu contează cât de bun e design-ul.", how: "Safe low + Miza high → adaugă anonimitate. Fuel low → pauză reală, nu 'pauză de 5 min la birou'.", tip: "Verifică Fuel la fiecare 30 min: 'Cum suntem cu energia, de la 1 la 5?'" },
+  "Status": { title: "Status — cum te prezinți", what: "Ridicat = ferm, lent, puține cuvinte, ocupi spațiu. Scăzut = cald, rapid, aproape, lași spațiu.", why: "Statusul tău stabilește cine vorbește. Cel ridicat închide, cel scăzut deschide.", how: "Decizie cu conflict → ridicat (ții sala). Co-creare → scăzut (inviți).", tip: "Nu rămâne blocat. Schimbă statusul în timpul ședinței după nevoie." },
+  "Structura": { title: "Structura conversației", what: "Liber (grupul conduce) → Ghidat (tu propui pași) → Strict (limită de timp pe fiecare punct).", why: "Grup mare + Liber = haos. Grup mic + Strict = sufocare.", how: "5 oameni + 30 min → Ghidat. 10 oameni + decizie → Strict (cu limită de timp). 4 oameni + explorare → Liber.", tip: "Începe mai structurat decât crezi. Poți relaxa. Invers e greu." },
+  "Format": { title: "Format", what: "Discuție (vorbit), Scris (în liniște), Mix (scris → vorbit).", why: "Doar discuție = extrovertiții domină. Doar scris = lent.", how: "Eterogen sau introvertiți → Mix: 3 min scris individual, apoi discuție. Omogen + energie mare → Discuție.", tip: "Regula 1-2-4-All pentru manageri: 1 min singur, 2 min în perechi, 4 min în grup." },
+  "Întrebări": { title: "Tipul întrebărilor", what: "Închise (claritate, da/nu), deschise (explorare), provocatoare (schimbă perspectiva).", why: "Decizie cu întrebări provocatoare = haos. Co-creare cu întrebări închise = idei puține.", how: "Informare/Decizie → închise ('Sunteți de acord cu X?'). Consultare/Co-creare → deschise sau provocatoare ('Ce am rata dacă alegem X?').", tip: "O întrebare provocatoare are tensiune: 'Ce ne-ar face să regretăm decizia asta în 6 luni?'" },
+  "Cine e în cameră": { title: "Cine e în cameră", what: "Mărime (3-5 / 6-9 / 10+) + Mix (omogen ↔ eterogen).", why: "10 oameni eterogeni + timp scurt = nu poți face consens real.", how: "Eterogen + mulți → împarte în subgrupuri. Omogen + puțini → poți fi mai liber.", tip: "Eterogen nu înseamnă doar funcție — e și senioritate, stil, cultură." },
+  "Energia": { title: "Energia grupului", what: "Scăzută (oboseală, luni dimineața) / medie / ridicată (după un succes, entuziasm).", why: "Energia determină metoda. Energie scăzută + discuție lungă = somn.", how: "Scăzută → începe cu un check-in scurt + o întrebare personală. Ridicată → canalizează, nu ține în loc.", tip: "Energia se proiectează, nu se speră. Pui muzică, mișcare, pauză." },
+  "Timp": { title: "Timp", what: "Generos (puține puncte, profund) ↔ ambițios (multe puncte, rapid).", why: "Cea mai deasă greșeală: 7 puncte în 60 min. Nu e ședință, e maraton de status.", how: "Regula: 1 punct major / 30 min. 60 min = max 2 decizii + 1 informare.", tip: "Ambițios? Taie un punct ACUM, nu în timpul ședinței." },
+  "Siguranță": { title: "Siguranță și energie", what: "Spațiul sigur (cât de sigur e să vorbești) + energia (a ta și a grupului) + marja de timp.", why: "Fără siguranță, oamenii zic ce vrei să auzi. Fără energie, nu contează cât de bun e design-ul.", how: "Spațiu puțin sigur + miză mare → adaugă anonimitate. Energie scăzută → pauză reală, nu 'pauză de 5 min la birou'.", tip: "Verifică energia la fiecare 30 min: 'Cum suntem cu energia, de la 1 la 5?'" },
 };
 
 // ─── DIAGNOSTIC MANAGER ─────────────────────────────────────
@@ -89,31 +89,31 @@ function analyzeM(s: ManagerState, L: Tr): Diag[] {
   const d: Diag[] = [];
   if (s.purpose === "decizie" && s.groupSize === "large" && s.timeBox > 65) d.push({ type: "risk", title: L("Decizie + 10 oameni + timp ambițios = decizie proastă", "Decision + 10 people + ambitious time = bad decision"), detail: L("10+ oameni nu decid bine sub presiune. Vor ceda celui mai vocal.", "10+ people don't decide well under pressure. They'll give in to the loudest voice."), fix: L("Împarte: subgrupuri x 15 min → propuneri → decidentul alege. Sau mută pe Consultare azi, Decizie mâine.", "Split: subgroups x 15 min → proposals → the decider chooses. Or consult today, decide tomorrow.") });
   if (s.purpose === "informare" && s.groupSize === "large" && s.format === "discutie") d.push({ type: "warn", title: L("Informare + grup mare + doar discuție = timp pierdut", "Inform + large group + discussion only = wasted time"), detail: L("10 oameni ascultă pasiv 30 min. 70% nu au nevoie de toată informația.", "10 people listen passively for 30 min. 70% don't need all the information."), fix: L("Trimite info scris înainte, ședința doar pentru Q&A 15 min.", "Send the info in writing beforehand; use the meeting only for a 15-min Q&A.") });
-  if (s.stakes > 70 && s.safeSpace < 50) d.push({ type: "risk", title: L("Miză mare + siguranță mică = tăcere", "High stakes + low safety = silence"), detail: L("Oamenii nu riscă opinii când pot fi penalizați.", "People don't risk opinions when they can be penalised."), fix: L("Crește Safe Space: reguli, anonimitate, sau scade miza: 'azi explorăm, nu decidem'.", "Raise Safe Space: rules, anonymity — or lower the stakes: 'today we explore, we don't decide'.") });
-  if (s.stakes > 70 && s.anonymity < 35) d.push({ type: "tip", title: L("Miză mare? Adaugă anonimitate", "High stakes? Add anonymity"), detail: L("Feedback sincer la miză mare are nevoie de anonimitate.", "Honest feedback at high stakes needs anonymity."), fix: L("Anonymity →60: poll anonim, post-it anonim, silent writing.", "Anonymity →60: anonymous poll, anonymous post-its, silent writing.") });
+  if (s.stakes > 70 && s.safeSpace < 50) d.push({ type: "risk", title: L("Miză mare + siguranță mică = tăcere", "High stakes + low safety = silence"), detail: L("Oamenii nu riscă opinii când pot fi penalizați.", "People don't risk opinions when they can be penalised."), fix: L("Fă spațiul mai sigur: reguli, anonimitate, sau scade miza: 'azi explorăm, nu decidem'.", "Raise Safe Space: rules, anonymity — or lower the stakes: 'today we explore, we don't decide'.") });
+  if (s.stakes > 70 && s.anonymity < 35) d.push({ type: "tip", title: L("Miză mare? Adaugă anonimitate", "High stakes? Add anonymity"), detail: L("Feedback sincer la miză mare are nevoie de anonimitate.", "Honest feedback at high stakes needs anonymity."), fix: L("Anonimitate → 60: sondaj anonim, post-it anonim, scris în liniște.", "Anonymity →60: anonymous poll, anonymous post-its, silent writing.") });
   if (s.leaderRole === "facilitator" && s.status > 70) d.push({ type: "warn", title: L("Rol facilitator + Status high = mesaj mixt", "Facilitator role + High status = mixed message"), detail: L("Zici că facilitezi, dar stai ca decidentul. Grupul se blochează.", "You say you're facilitating, but you act like the decider. The group freezes."), fix: L("Coboară status: mai cald, mai aproape, întreabă mai mult.", "Lower your status: warmer, closer, ask more.") });
   if (s.leaderRole === "decident" && s.purpose === "cocreare") d.push({ type: "warn", title: L("Decident + Co-creare = co-creare falsă", "Decider + Co-creation = fake co-creation"), detail: L("Grupul simte că oricum decizi tu. Nu se implică.", "The group feels you'll decide anyway. They don't engage."), fix: L("Alege: ori ești participant la co-creare, ori anunți clar că e consultare.", "Choose: either you're a participant in the co-creation, or you say clearly it's a consultation.") });
-  if (s.groupMix > 65 && s.structure < 35) d.push({ type: "risk", title: L("Heterogen + Liber = haos", "Heterogeneous + Free = chaos"), detail: L("Eterogen + fără structură = 2-3 voci domină.", "Mixed group + no structure = 2-3 voices dominate."), fix: L("Mută Structura spre Ghidat/Strict sau folosește 1-2-4-All scris.", "Move Structure toward Guided/Strict or use a written 1-2-4-All.") });
-  if (s.energy === "low" && s.format === "discutie" && s.structure > 70) d.push({ type: "warn", title: L("Energie low + doar discuție + strict = somn", "Low energy + discussion only + strict = sleep"), detail: L("Combinație perfectă pentru telefoane.", "The perfect recipe for phones."), fix: L("Adaugă scris 3 min sau energizer. Sau pauză.", "Add 3 min of writing or an energizer. Or a break.") });
+  if (s.groupMix > 65 && s.structure < 35) d.push({ type: "risk", title: L("Eterogen + liber = haos", "Heterogeneous + Free = chaos"), detail: L("Eterogen + fără structură = 2-3 voci domină.", "Mixed group + no structure = 2-3 voices dominate."), fix: L("Mută structura spre Ghidat/Strict sau folosește 1-2-4-All în scris.", "Move Structure toward Guided/Strict or use a written 1-2-4-All.") });
+  if (s.energy === "low" && s.format === "discutie" && s.structure > 70) d.push({ type: "warn", title: L("Energie scăzută + doar discuție + strict = somn", "Low energy + discussion only + strict = sleep"), detail: L("Combinație perfectă pentru telefoane.", "The perfect recipe for phones."), fix: L("Adaugă scris 3 min sau energizer. Sau pauză.", "Add 3 min of writing or an energizer. Or a break.") });
   if (s.timeBox > 75) d.push({ type: "warn", title: L("Timp ambițios — prea multe puncte", "Ambitious time — too many items"), detail: L("Risc să tai din închidere și să plece fără claritate.", "Risk of cutting the closing and people leaving without clarity."), fix: L("Taie un punct acum. Păstrează 5 min final pentru 'cine face ce până când'.", "Cut an item now. Keep the last 5 min for 'who does what by when'.") });
   if (s.liquidTime < -10) d.push({ type: "risk", title: L(`În urmă cu ${Math.abs(s.liquidTime)} min`, `${Math.abs(s.liquidTime)} min behind`), detail: L("Vei sacrifica închiderea.", "You'll sacrifice the closing."), fix: L("Taie un punct non-critic acum. Nu alerga.", "Cut a non-critical item now. Don't rush.") });
-  if (s.groupSize === "large" && s.questionType === "kickass" && s.safeSpace < 60) d.push({ type: "warn", title: L("Kick-ass + grup mare + siguranță medie = risc", "Kick-ass + large group + medium safety = risk"), detail: L("Întrebarea provocatoare poate închide oameni în grup mare.", "A provocative question can shut people down in a large group."), fix: L("Fă kick-ass în subgrupuri mici sau crește Safe Space.", "Ask kick-ass questions in small subgroups or raise Safe Space.") });
-  if (s.fuel < 35) d.push({ type: "risk", title: L("Energie grup low", "Low group energy"), detail: L("Calitatea deciziei scade indiferent de structură.", "Decision quality drops whatever the structure."), fix: L("Pauză reală 10 min, nu 'continuați'.", "A real 10-min break, not 'keep going'.") });
-  if (s.purpose === "cocreare" && s.questionType === "closed") d.push({ type: "tip", title: L("Co-creare cu întrebări închise = idei puține", "Co-creation with closed questions = few ideas"), detail: L("Întrebările închise converg, nu diverg.", "Closed questions converge, they don't diverge."), fix: L("Mută pe Open/Kick-ass.", "Switch to Open/Kick-ass.") });
-  if (s.format === "discutie" && s.groupMix > 65) d.push({ type: "tip", title: L("Heterogen + doar discuție = pierzi introvertiții", "Heterogeneous + discussion only = you lose the introverts"), detail: L("Eterogen + discuție liberă = extrovertiții domină.", "Mixed group + free discussion = extroverts dominate."), fix: L("Folosește Mix: scris 3 min → discuție.", "Use Mix: 3 min writing → discussion.") });
-  if (d.filter(x => x.type === "risk").length === 0) d.push({ type: "tip", title: L("Design coerent ✅", "Coherent design ✅"), detail: L("Nicio incoerență majoră. Verifică checklist-ul.", "No major inconsistencies. Check the checklist."), fix: L("Rulează checklist-ul de 2 min înainte să inviți oamenii.", "Run the 2-min checklist before you invite people.") });
+  if (s.groupSize === "large" && s.questionType === "kickass" && s.safeSpace < 60) d.push({ type: "warn", title: L("Întrebări provocatoare + grup mare + siguranță medie = risc", "Kick-ass + large group + medium safety = risk"), detail: L("Întrebarea provocatoare poate închide oameni în grup mare.", "A provocative question can shut people down in a large group."), fix: L("Pune întrebările provocatoare în subgrupuri mici sau fă spațiul mai sigur.", "Ask kick-ass questions in small subgroups or raise Safe Space.") });
+  if (s.fuel < 35) d.push({ type: "risk", title: L("Energia grupului e scăzută", "Low group energy"), detail: L("Calitatea deciziei scade indiferent de structură.", "Decision quality drops whatever the structure."), fix: L("Pauză reală 10 min, nu 'continuați'.", "A real 10-min break, not 'keep going'.") });
+  if (s.purpose === "cocreare" && s.questionType === "closed") d.push({ type: "tip", title: L("Co-creare cu întrebări închise = idei puține", "Co-creation with closed questions = few ideas"), detail: L("Întrebările închise converg, nu diverg.", "Closed questions converge, they don't diverge."), fix: L("Treci pe întrebări deschise sau provocatoare.", "Switch to Open/Kick-ass.") });
+  if (s.format === "discutie" && s.groupMix > 65) d.push({ type: "tip", title: L("Eterogen + doar discuție = pierzi introvertiții", "Heterogeneous + discussion only = you lose the introverts"), detail: L("Eterogen + discuție liberă = extrovertiții domină.", "Mixed group + free discussion = extroverts dominate."), fix: L("Folosește Mix: scris 3 min → discuție.", "Use Mix: 3 min writing → discussion.") });
+  if (d.filter(x => x.type === "risk").length === 0) d.push({ type: "tip", title: L("Design coerent ✅", "Coherent design ✅"), detail: L("Nicio incoerență majoră. Parcurge lista de verificare.", "No major inconsistencies. Check the checklist."), fix: L("Fă verificarea de 2 minute înainte să inviți oamenii.", "Run the 2-min checklist before you invite people.") });
   return d;
 }
-function checklistM(s: ManagerState, L: Tr): string[] {
+function checklistM(s: ManagerState, L: Tr, val: (v: string) => string): string[] {
   const c: string[] = [];
   const size = s.groupSize === "small" ? "3-5" : s.groupSize === "medium" ? "6-9" : "10+";
-  const structure = s.structure < 35 ? L("liber", "free") : s.structure > 65 ? L("strict (timebox)", "strict (timebox)") : L("ghidat", "guided");
-  c.push(L(`Scop & Output: ${s.purpose.toUpperCase()} → ${s.output} · Miza ${s.stakes > 65 ? "mare — asigură siguranță" : "medie"} · Scrie pe tablă de la început`, `Purpose & Output: ${s.purpose.toUpperCase()} → ${s.output} · Stakes ${s.stakes > 65 ? "high — ensure safety" : "medium"} · Write it on the board from the start`));
-  c.push(L(`Rolul tău: ${s.leaderRole.toUpperCase()} · Status ${s.status > 60 ? "high (ferm)" : s.status < 40 ? "low (cald)" : "mid"} · Anunță rolul în primele 30 sec`, `Your role: ${s.leaderRole.toUpperCase()} · Status ${s.status > 60 ? "high (firm)" : s.status < 40 ? "low (warm)" : "mid"} · State your role in the first 30 sec`));
-  c.push(L(`Format: ${s.format} · Întrebări ${s.questionType} · Structură ${structure} · Pregătește întrebarea de deschidere`, `Format: ${s.format} · Questions ${s.questionType} · Structure ${structure} · Prepare the opening question`));
-  c.push(L(`Grup: ${size} pers · Mix ${s.groupMix > 60 ? "heterogen" : "omogen"} · Energie ${s.energy} · Fuel ${s.fuel}%`, `Group: ${size} people · Mix ${s.groupMix > 60 ? "heterogeneous" : "homogeneous"} · Energy ${s.energy} · Fuel ${s.fuel}%`));
-  c.push(L(`Timp: ${s.timeBox > 65 ? "Ambițios — taie un punct" : "Generos"} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime}` : s.liquidTime} min · Safe ${s.safeSpace} ${s.safeSpace < 50 && s.stakes > 60 ? "⚠️" : "✓"}`, `Time: ${s.timeBox > 65 ? "Ambitious — cut an item" : "Generous"} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime}` : s.liquidTime} min · Safe ${s.safeSpace} ${s.safeSpace < 50 && s.stakes > 60 ? "⚠️" : "✓"}`));
-  if (s.anonymity > 55) c.push(L("Anonimitate mare → pregătește poll anonim / post-it anonim", "High anonymity → prepare an anonymous poll / anonymous post-its"));
+  const structure = s.structure < 35 ? L("liber", "free") : s.structure > 65 ? L("strict (limită de timp)", "strict (limită de timp)") : L("ghidat", "guided");
+  c.push(L(`Scop și rezultat: ${val(s.purpose).toUpperCase()} → ${val(s.output)} · Miza ${s.stakes > 65 ? "mare — asigură siguranță" : "medie"} · Scrie pe tablă de la început`, `Purpose & Output: ${s.purpose.toUpperCase()} → ${s.output} · Stakes ${s.stakes > 65 ? "high — ensure safety" : "medium"} · Write it on the board from the start`));
+  c.push(L(`Rolul tău: ${val(s.leaderRole).toUpperCase()} · Status ${s.status > 60 ? "ridicat (ferm)" : s.status < 40 ? "scăzut (cald)" : "mediu"} · Anunță rolul în primele 30 sec`, `Your role: ${s.leaderRole.toUpperCase()} · Status ${s.status > 60 ? "high (firm)" : s.status < 40 ? "low (warm)" : "mid"} · State your role in the first 30 sec`));
+  c.push(L(`Format: ${val(s.format)} · Întrebări ${val(s.questionType)} · Structură ${structure} · Pregătește întrebarea de deschidere`, `Format: ${s.format} · Questions ${s.questionType} · Structure ${structure} · Prepare the opening question`));
+  c.push(L(`Grup: ${size} pers. · Mix ${s.groupMix > 60 ? "eterogen" : "omogen"} · Energie ${s.energy === "low" ? "scăzută" : s.energy === "high" ? "ridicată" : "medie"} · Nivel energie ${s.fuel}%`, `Group: ${size} people · Mix ${s.groupMix > 60 ? "heterogeneous" : "homogeneous"} · Energy ${s.energy} · Fuel ${s.fuel}%`));
+  c.push(L(`Timp: ${s.timeBox > 65 ? "Ambițios — taie un punct" : "Generos"} · Marjă ${s.liquidTime >= 0 ? `+${s.liquidTime}` : s.liquidTime} min · Spațiu sigur ${s.safeSpace} ${s.safeSpace < 50 && s.stakes > 60 ? "⚠️" : "✓"}`, `Time: ${s.timeBox > 65 ? "Ambitious — cut an item" : "Generous"} · Liquid ${s.liquidTime >= 0 ? `+${s.liquidTime}` : s.liquidTime} min · Safe ${s.safeSpace} ${s.safeSpace < 50 && s.stakes > 60 ? "⚠️" : "✓"}`));
+  if (s.anonymity > 55) c.push(L("Anonimitate mare → pregătește un sondaj anonim / post-it anonim", "High anonymity → prepare an anonymous poll / anonymous post-its"));
   c.push(L("Închidere obligatorie (5 min): Cine face ce până când? Scrie și fotografiază tabla.", "Mandatory closing (5 min): Who does what by when? Write it down and photograph the board."));
   return c;
 }
@@ -124,21 +124,23 @@ function methodsM(s: ManagerState, L: Tr): { name: string; why: string; when: st
   if (s.purpose === "decizie" && s.groupSize !== "small") m.push({ name: "Dot Voting", why: L("Prioritizezi rapid", "Prioritise fast"), when: L("Înainte de decizie", "Before the decision") });
   if (s.stakes > 60) m.push({ name: "Silent Brainstorm", why: L("Scoate ierarhia", "Removes hierarchy"), when: L("Subiect sensibil", "Sensitive topic") });
   if (s.energy === "low") m.push({ name: L("Check-in 1 cuvânt", "One-word check-in"), why: L("Ridică energia", "Lifts the energy"), when: L("Primele 3 min", "First 3 min") });
-  if (m.length === 0) m.push({ name: "Timebox + Round Robin", why: L("Simplu și eficient", "Simple and effective"), when: "Default" });
+  if (m.length === 0) m.push({ name: "Timebox + Round Robin", why: L("Simplu și eficient", "Simple and effective"), when: L("Standard", "Default") });
   return m.slice(0, 3);
 }
 
 // ─── ATOMS ──────────────────────────────────────────────────
 function ButtonGroup({ value, options, onChange }: { value: string; options: { v: string; label: string }[]; onChange: (v: string) => void }) {
+  const tr = useTr();
   return (
     <div className="flex flex-wrap gap-1.5">
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wide border transition-all ${value === o.v ? "bg-[#0ea5e9] text-white border-[#0ea5e9] shadow-[0_0_10px_rgba(14,165,233,0.35)]" : "bg-[#0f1115] text-[#8b92a8] border-[#2e3440] hover:border-[#3a4152] hover:text-[#e8eaf0]"}`}>{o.label}</button>
+        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wide border transition-all ${value === o.v ? "bg-[#0ea5e9] text-white border-[#0ea5e9] shadow-[0_0_10px_rgba(14,165,233,0.35)]" : "bg-[#0f1115] text-[#8b92a8] border-[#2e3440] hover:border-[#3a4152] hover:text-[#e8eaf0]"}`}>{tr(o.label)}</button>
       ))}
     </div>
   );
 }
 function HSlider({ label, low, high, value, onChange, accent }: { label?: string; low: string; high: string; value: number; onChange: (n: number) => void; accent?: string }) {
+  const tr = useTr();
   return (
     <div className="space-y-1.5">
       {label && <div className="text-[10px] tracking-[0.08em] font-bold text-[#8b92a8]">{label}</div>}
@@ -148,8 +150,8 @@ function HSlider({ label, low, high, value, onChange, accent }: { label?: string
         <input type="range" min={0} max={100} value={value} onChange={(e) => onChange(parseInt(e.target.value))} className="absolute inset-0 w-full h-full opacity-0" />
       </div>
       <div className="flex justify-between text-[10px] tracking-wide">
-        <span className={value < 35 ? "text-[#0ea5e9] font-bold" : "text-[#8b92a8]"}>{low}</span>
-        <span className={value > 65 ? "text-[#0ea5e9] font-bold" : "text-[#8b92a8]"}>{high}</span>
+        <span className={value < 35 ? "text-[#0ea5e9] font-bold" : "text-[#8b92a8]"}>{tr(low)}</span>
+        <span className={value > 65 ? "text-[#0ea5e9] font-bold" : "text-[#8b92a8]"}>{tr(high)}</span>
       </div>
     </div>
   );
@@ -195,6 +197,8 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
 export default function MeetingMixer() {
   const { t, lang } = useLang();
   const L = useL();
+  const tr = useTr();
+  const val = useVal();
   const [state, setState] = useState<ManagerState>(DEFAULT_M);
   const [showCheck, setShowCheck] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -208,7 +212,7 @@ export default function MeetingMixer() {
     return () => clearInterval(t);
   }, []);
   const diagnostics = useMemo(() => analyzeM(state, L), [state, L]);
-  const checks = useMemo(() => checklistM(state, L), [state, L]);
+  const checks = useMemo(() => checklistM(state, L, val), [state, L, val]);
   const methods = useMemo(() => methodsM(state, L), [state, L]);
   const risks = diagnostics.filter((d) => d.type === "risk");
   const warns = diagnostics.filter((d) => d.type === "warn");
@@ -253,30 +257,30 @@ export default function MeetingMixer() {
       .footer{margin-top:20px;padding:12px;border:1px dashed #0ea5e9;border-radius:8px;background:#f0f9ff;font-size:10px;color:#0c4a6e}
     </style></head><body>
       <h1>MEETING MIXER — ${esc(title)}</h1>
-      <div style="color:#666;font-size:11px">${new Date().toLocaleString(locale)} · ${L("Pentru manageri & lideri · Playbook personalizat", "For managers & leaders · Personalised playbook")}</div>
+      <div style="color:#666;font-size:11px">${new Date().toLocaleString(locale)} · ${L("Pentru manageri și lideri · Ghid practic personalizat", "For managers & leaders · Personalised playbook")}</div>
       <h2>${L("SETĂRI", "SETTINGS")}</h2>
       <div class="grid">
-        <div class="box"><h3>${L("INTENȚIA", "INTENT")}</h3><div class="row"><span>${L("Scop", "Purpose")}</span><b>${state.purpose}</b></div><div class="row"><span>Output</span><b>${state.output}</b></div><div class="row"><span>${L("Miza", "Stakes")}</span><b>${state.stakes}</b></div></div>
-        <div class="box"><h3>${L("PREZENȚA TA", "YOUR PRESENCE")}</h3><div class="row"><span>${L("Rol", "Role")}</span><b>${state.leaderRole}</b></div><div class="row"><span>${L("Ascultare", "Listening")}</span><b>${state.listening}</b></div><div class="row"><span>Status</span><b>${state.status}</b></div></div>
-        <div class="box"><h3>${L("DESIGN CONVERSAȚIE", "CONVERSATION DESIGN")}</h3><div class="row"><span>${L("Structură", "Structure")}</span><b>${state.structure}</b></div><div class="row"><span>Format</span><b>${state.format}</b></div><div class="row"><span>${L("Întrebări", "Questions")}</span><b>${state.questionType}</b></div></div>
-        <div class="box"><h3>${L("DINAMICA ECHIPEI", "TEAM DYNAMICS")}</h3><div class="row"><span>${L("Grup", "Group")}</span><b>${state.groupSize} · ${state.energy}</b></div><div class="row"><span>Mix</span><b>${state.groupMix}</b></div><div class="row"><span>${L("Timp", "Time")}</span><b>${state.timeBox}</b></div><div class="row"><span>Safe/Fuel</span><b>${state.safeSpace}/${state.fuel}</b></div></div>
+        <div class="box"><h3>${L("INTENȚIA", "INTENT")}</h3><div class="row"><span>${L("Scop", "Purpose")}</span><b>${val(state.purpose)}</b></div><div class="row"><span>${L("Rezultat", "Output")}</span><b>${val(state.output)}</b></div><div class="row"><span>${L("Miza", "Stakes")}</span><b>${state.stakes}</b></div></div>
+        <div class="box"><h3>${L("PREZENȚA TA", "YOUR PRESENCE")}</h3><div class="row"><span>${L("Rol", "Role")}</span><b>${val(state.leaderRole)}</b></div><div class="row"><span>${L("Ascultare", "Listening")}</span><b>${val(state.listening)}</b></div><div class="row"><span>Status</span><b>${state.status}</b></div></div>
+        <div class="box"><h3>${L("DESIGN CONVERSAȚIE", "CONVERSATION DESIGN")}</h3><div class="row"><span>${L("Structură", "Structure")}</span><b>${state.structure}</b></div><div class="row"><span>Format</span><b>${val(state.format)}</b></div><div class="row"><span>${L("Întrebări", "Questions")}</span><b>${val(state.questionType)}</b></div></div>
+        <div class="box"><h3>${L("DINAMICA ECHIPEI", "TEAM DYNAMICS")}</h3><div class="row"><span>${L("Grup", "Group")}</span><b>${({ small: "3-5", medium: "6-9", large: "10+" } as Record<string, string>)[state.groupSize]} · ${val(state.energy)}</b></div><div class="row"><span>Mix</span><b>${state.groupMix}</b></div><div class="row"><span>${L("Timp", "Time")}</span><b>${state.timeBox}</b></div><div class="row"><span>${tr("Safe/Fuel")}</span><b>${state.safeSpace}/${state.fuel}</b></div></div>
       </div>
       <h2>${L("DIAGNOSTIC", "DIAGNOSTIC")}</h2>${diagnostics.map(d=>`<div class="${d.type}"><b>${d.title}</b><br>${d.detail}${d.fix?`<br><i>→ ${d.fix}</i>`:""}</div>`).join("")}
-      <h2>${L("PLAYBOOK — 3 activități pentru ședința ta", "PLAYBOOK — 3 activities for your meeting")}</h2>
-      <div style="font-size:11px;color:#666;margin-bottom:8px">${L(`Selectate pentru scop ${state.purpose}, grup ${state.groupSize}, energie ${state.energy}. Timp total ~${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`, `Picked for purpose ${state.purpose}, group ${state.groupSize}, energy ${state.energy}. Total time ~${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`)}</div>
+      <h2>${L("GHID PRACTIC — 3 activități pentru ședința ta", "PLAYBOOK — 3 activities for your meeting")}</h2>
+      <div style="font-size:11px;color:#666;margin-bottom:8px">${L(`Selectate pentru scopul: ${val(state.purpose)}, grup de ${({ small: "3-5", medium: "6-9", large: "10+" } as Record<string, string>)[state.groupSize]} persoane, energie ${val(state.energy)}. Timp total ~${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`, `Picked for purpose ${state.purpose}, group ${state.groupSize}, energy ${state.energy}. Total time ~${playbook.reduce((a,b)=>a+parseInt(b.time),0)} min.`)}</div>
       ${playbook.map(a=>`
         <div class="activity">
           <h3>${a.name} <span style="font-size:10px;font-weight:normal;color:#666;border:1px solid #e5e7eb;border-radius:99px;padding:1px 6px;margin-left:6px">${a.tag}</span></h3>
           <div class="meta"><b>${L("Când", "When")}:</b> ${a.when} · <b>${L("Timp", "Time")}:</b> ${a.time} · <b>${L("Grup", "Group")}:</b> ${a.group} · <b>${L("Materiale", "Materials")}:</b> ${a.materials}</div>
           <ol class="steps">${a.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-          <div style="background:#f0fdf4;border-left:3px solid #22c55e;padding:6px 10px;border-radius:6px;font-size:11px"><b>💡 ${L("Tip manager", "Manager tip")}:</b> ${a.facilitationTip}</div>
+          <div style="background:#f0fdf4;border-left:3px solid #22c55e;padding:6px 10px;border-radius:6px;font-size:11px"><b>💡 ${L("Sfat pentru manager", "Manager tip")}:</b> ${a.facilitationTip}</div>
         </div>
       `).join("")}
       ${personalTips.length?`<h3>${L("Sfaturi personalizate", "Personal tips")}</h3><div class="tipbox"><ul>${personalTips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`:""}
-      <h2>${L("CHECKLIST 2 MIN ÎNAINTE DE ȘEDINȚĂ", "2-MIN CHECKLIST BEFORE THE MEETING")}</h2><ul>${checks.map(c=>`<li>${c}</li>`).join("")}</ul>
+      <h2>${L("VERIFICARE DE 2 MINUTE ÎNAINTE DE ȘEDINȚĂ", "2-MIN CHECKLIST BEFORE THE MEETING")}</h2><ul>${checks.map(c=>`<li>${c}</li>`).join("")}</ul>
       <div class="footer">
         ${L(
-          `<b>Cum folosești playbook-ul:</b> 1) Alege 1 activitate de deschidere + 1 de lucru + 1 de închidere. 2) Anunță scopul și output-ul pe tablă de la început. 3) Închide mereu cu "Cine face ce până când?" și fotografiază.<br><br><b>Resurse lunare pentru manageri?</b> Abonează-te la newsletter — primești playbook-uri noi + template-uri.`,
+          `<b>Cum folosești ghidul:</b> 1) Alege 1 activitate de deschidere + 1 de lucru + 1 de închidere. 2) Anunță scopul și rezultatul pe tablă de la început. 3) Închide mereu cu "Cine face ce până când?" și fotografiază.<br><br><b>Resurse lunare pentru manageri?</b> Abonează-te la newsletter — primești ghiduri practice noi + șabloane.`,
           `<b>How to use the playbook:</b> 1) Pick 1 opening + 1 working + 1 closing activity. 2) Put the purpose and output on the board from the start. 3) Always close with "Who does what by when?" and take a photo.<br><br><b>Monthly resources for managers?</b> Subscribe to the newsletter — new playbooks + templates.`
         )}
       </div>
@@ -324,35 +328,35 @@ export default function MeetingMixer() {
       <div className="max-w-[1480px] mx-auto w-full px-4 pt-3">
         <div className="rounded-xl border border-[#0ea5e9]/20 bg-gradient-to-r from-[#0c1a22] to-[#1a1d24] p-3">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] font-black tracking-[0.12em] text-[#0ea5e9]">MONITOR LIVE</span>
+            <span className="text-[11px] font-black tracking-[0.12em] text-[#0ea5e9]">{L("MONITOR ÎN DIRECT", "MONITOR LIVE")}</span>
             <span className="text-[11px] text-[#8b92a8] hidden sm:inline">{L("verifică în timpul ședinței", "check during the meeting")}</span>
-            <span className="ml-auto text-[11px] font-mono bg-black/40 border border-white/10 rounded px-2 py-1">{now} · Liquid {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</span>
+            <span className="ml-auto text-[11px] font-mono bg-black/40 border border-white/10 rounded px-2 py-1">{now} · {tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</span>
             <div className="flex gap-1">
               <button onClick={()=>upd("liquidTime", Math.max(-60, state.liquidTime-5))} className="w-7 h-7 rounded bg-[#232731] border border-[#2e3440] text-[#0ea5e9] font-bold">−5</button>
-              <button onClick={()=>upd("liquidTime",0)} className="px-2 h-7 rounded bg-[#232731] border border-[#2e3440] text-xs text-[#8b92a8]">reset</button>
+              <button onClick={()=>upd("liquidTime",0)} className="px-2 h-7 rounded bg-[#232731] border border-[#2e3440] text-xs text-[#8b92a8]">{tr("reset")}</button>
               <button onClick={()=>upd("liquidTime", Math.min(60, state.liquidTime+5))} className="w-7 h-7 rounded bg-[#0ea5e9] text-white font-black">+5</button>
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{L("FUEL — energia grupului", "FUEL — group energy")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
+              <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{L("ENERGIA GRUPULUI", "FUEL — group energy")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
               <HSlider low="low" high="high" value={state.fuel} onChange={(v)=>upd("fuel",v)} />
               <div className="text-[10px] text-[#8b92a8]">{state.fuel<35?L("Risc — ia pauză", "Risk — take a break"):state.fuel>70?L("Energie bună", "Good energy"):L("Mediu", "Medium")}</div>
             </div>
             <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">SAFE SPACE <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
+              <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{tr("SAFE SPACE")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
               <HSlider low="low" high="high" value={state.safeSpace} onChange={(v)=>upd("safeSpace",v)} />
               {state.safeSpace<40 && state.stakes>60 && <div className="text-[10px] font-bold text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/30 rounded px-1.5 py-1">{L("⚠️ Tăcere", "⚠️ Silence")}</div>}
             </div>
             <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
               <div className="text-[10px] font-bold tracking-wide text-[#8b92a8]">{L("CLARITATE", "CLARITY")}</div>
               <div className="font-mono text-lg font-black tracking-widest bg-black border border-[#0ea5e9]/30 text-[#0ea5e9] rounded px-3 py-1 text-center">{now}</div>
-              <div className="text-[10px] text-[#8b92a8] text-center">Liquid {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</div>
+              <div className="text-[10px] text-[#8b92a8] text-center">{tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</div>
             </div>
             <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
               <div className="text-[10px] font-bold tracking-wide text-[#8b92a8]">{L("ANONIMITATE", "ANONYMITY")}</div>
               <HSlider low={L("mică", "low")} high={L("mare", "high")} value={state.anonymity} onChange={(v)=>upd("anonymity",v)} />
-              <div className="text-[10px] text-[#8b92a8]">{state.anonymity>60?L("Pregătește poll anonim", "Prepare an anonymous poll"):L("Opțional", "Optional")}</div>
+              <div className="text-[10px] text-[#8b92a8]">{state.anonymity>60?L("Pregătește un sondaj anonim", "Prepare an anonymous poll"):L("Opțional", "Optional")}</div>
             </div>
           </div>
         </div>
@@ -363,7 +367,7 @@ export default function MeetingMixer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className={`lg:col-span-8 rounded-xl border p-3 flex flex-wrap gap-2 items-center ${risks.length?"bg-[#1a1212] border-[#ef4444]/40": warns.length?"bg-[#1a160f] border-[#f59e0b]/40":"bg-[#0f1a14] border-[#22c55e]/30"}`}>
             <div className={`w-2 h-2 rounded-full animate-pulse ${risks.length?"bg-[#ef4444]":warns.length?"bg-[#f59e0b]":"bg-[#22c55e]"}`} />
-            <span className="text-xs font-bold tracking-wide">{risks.length?`${risks.length} ${t.risks}`: warns.length?`${warns.length} ${t.warnings}`:t.coherent} · {diagnostics.length} checks</span>
+            <span className="text-xs font-bold tracking-wide">{risks.length?`${risks.length} ${t.risks}`: warns.length?`${warns.length} ${t.warnings}`:t.coherent} · {diagnostics.length} {L(diagnostics.length === 1 ? "verificare" : "verificări", diagnostics.length === 1 ? "check" : "checks")}</span>
             <button onClick={()=>setShowCheck(!showCheck)} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-[#232731] border border-[#2e3440] hover:border-[#0ea5e9]/50">{showCheck?t.hide:t.checklistMethods}</button>
           </div>
           <div className="lg:col-span-4 rounded-xl bg-[#232731] border border-[#2e3440] p-3 flex items-center gap-3">
@@ -375,11 +379,11 @@ export default function MeetingMixer() {
           <div className="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 rounded-xl bg-[#1a1d24] border border-[#2e3440] p-4 space-y-2">
               <div className="text-xs font-black tracking-[0.08em] text-[#0ea5e9]">DIAGNOSTIC</div>
-              {diagnostics.map((d,i)=><div key={i} className={`rounded-lg border p-3 text-sm ${d.type==="risk"?"bg-[#2a1212] border-[#ef4444]/30":d.type==="warn"?"bg-[#2a1f0f] border-[#f59e0b]/30":"bg-[#0f1a14] border-[#22c55e]/20"}`}><div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type==="risk"?"bg-[#ef4444]":d.type==="warn"?"bg-[#f59e0b]":"bg-[#22c55e]"}`} />{d.title}<span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30 border border-white/10">{d.type.toUpperCase()}</span></div><div className="text-xs text-[#8b92a8] mt-1">{d.detail}</div>{d.fix&&<div className="text-xs mt-1.5 font-semibold text-[#0ea5e9]">→ {d.fix}</div>}</div>)}
+              {diagnostics.map((d,i)=><div key={i} className={`rounded-lg border p-3 text-sm ${d.type==="risk"?"bg-[#2a1212] border-[#ef4444]/30":d.type==="warn"?"bg-[#2a1f0f] border-[#f59e0b]/30":"bg-[#0f1a14] border-[#22c55e]/20"}`}><div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type==="risk"?"bg-[#ef4444]":d.type==="warn"?"bg-[#f59e0b]":"bg-[#22c55e]"}`} />{d.title}<span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30 border border-white/10">{tr(d.type.toUpperCase())}</span></div><div className="text-xs text-[#8b92a8] mt-1">{d.detail}</div>{d.fix&&<div className="text-xs mt-1.5 font-semibold text-[#0ea5e9]">→ {d.fix}</div>}</div>)}
             </div>
             <div className="lg:col-span-5 space-y-3">
               <div className="rounded-xl bg-[#232731] border border-[#2e3440] p-4">
-                <div className="text-xs font-black tracking-[0.08em]">{L("CHECKLIST 2 MIN", "2-MIN CHECKLIST")}</div>
+                <div className="text-xs font-black tracking-[0.08em]">{L("VERIFICARE 2 MIN", "2-MIN CHECKLIST")}</div>
                 <ul className="mt-3 space-y-2">{checks.map((c,i)=><li key={i} className="flex gap-2 text-xs leading-relaxed"><input type="checkbox" className="mt-0.5 accent-[#0ea5e9]" /><span className="text-[#cbd5e1]">{c}</span></li>)}</ul>
               </div>
               <div className="rounded-xl bg-[#1a1d24] border border-[#2e3440] p-4">
@@ -401,8 +405,8 @@ export default function MeetingMixer() {
               <ButtonGroup value={state.purpose} onChange={(v)=>upd("purpose", v as Purpose)} options={[{v:"informare",label:L("INFORMARE", "INFORM")},{v:"consultare",label:L("CONSULTARE", "CONSULT")},{v:"decizie",label:L("DECIZIE", "DECIDE")},{v:"cocreare",label:L("CO-CREARE", "CO-CREATE")}]} />
               <div className="text-[11px] text-[#8b92a8] bg-[#0f1115] rounded-lg p-2 border border-[#1e222b]">{state.purpose==="informare"?L("Dai info, ei ascultă", "You share info, they listen"):state.purpose==="consultare"?L("Ceri input, tu decizi", "You ask for input, you decide"):state.purpose==="decizie"?L("Grupul decide ACUM", "The group decides NOW"): L("Creați împreună, commitment comun", "You create together, shared commitment")}</div>
             </Module>
-            <Module title={L("Output așteptat", "Expected output")} infoKey="Output așteptat" onInfo={setInfoKey}>
-              <ButtonGroup value={state.output} onChange={(v)=>upd("output", v as Output)} options={[{v:"claritate",label:L("CLARITATE", "CLARITY")},{v:"optiuni",label:L("OPȚIUNI", "OPTIONS")},{v:"decizie",label:L("DECIZIE", "DECISION")},{v:"commitment",label:"COMMITMENT"}]} />
+            <Module title={L("Rezultat așteptat", "Expected output")} infoKey="Rezultat așteptat" onInfo={setInfoKey}>
+              <ButtonGroup value={state.output} onChange={(v)=>upd("output", v as Output)} options={[{v:"claritate",label:L("CLARITATE", "CLARITY")},{v:"optiuni",label:L("OPȚIUNI", "OPTIONS")},{v:"decizie",label:L("DECIZIE", "DECISION")},{v:"commitment",label:L("ANGAJAMENT", "COMMITMENT")}]} />
             </Module>
             <Module title={L("Miza", "Stakes")} infoKey="Miza" onInfo={setInfoKey}>
               <HSlider low={L("mică", "low")} high={L("mare", "high")} value={state.stakes} onChange={(v)=>upd("stakes",v)} />
@@ -421,7 +425,7 @@ export default function MeetingMixer() {
               <ButtonGroup value={state.listening} onChange={(v)=>upd("listening", v as ListeningM)} options={[{v:"solutie",label:L("SOLUȚIONEZ", "SOLVE")},{v:"inteleg",label:L("ÎNȚELEG", "UNDERSTAND")},{v:"explorez",label:L("EXPLOREZ", "EXPLORE")}]} />
             </Module>
             <Module title="Status" infoKey="Status" onInfo={setInfoKey}>
-              <HSlider low={L("LOW — cald, aproape", "LOW — warm, close")} high={L("HIGH — ferm, spațiu", "HIGH — firm, space")} value={state.status} onChange={(v)=>upd("status",v)} />
+              <HSlider low={L("SCĂZUT — cald, aproape", "LOW — warm, close")} high={L("RIDICAT — ferm, spațiu", "HIGH — firm, space")} value={state.status} onChange={(v)=>upd("status",v)} />
             </Module>
           </div>
 
@@ -429,12 +433,12 @@ export default function MeetingMixer() {
           <div className="space-y-3">
             <div className="text-[11px] font-black tracking-[0.14em] text-[#0ea5e9] border-b border-[#1e222b] pb-2">{L("03 — DESIGN CONVERSAȚIE", "03 — CONVERSATION DESIGN")}</div>
             <Module title={L("Structura", "Structure")} infoKey="Structura" onInfo={setInfoKey}>
-              <HSlider low={L("LIBER — grupul conduce", "FREE — the group leads")} high={L("STRICT — timebox", "STRICT — timebox")} value={state.structure} onChange={(v)=>upd("structure",v)} />
+              <HSlider low={L("LIBER — grupul conduce", "FREE — the group leads")} high={L("STRICT — limită de timp", "STRICT — limită de timp")} value={state.structure} onChange={(v)=>upd("structure",v)} />
               <div className="text-[11px] text-center text-[#8b92a8]">{state.structure<35?L("Liber — co-creare", "Free — co-creation"):state.structure>65?L("Strict — decizie rapidă", "Strict — fast decision"):L("Ghidat — echilibrat", "Guided — balanced")}</div>
             </Module>
             <Module title="Format" infoKey="Format" onInfo={setInfoKey}>
               <ButtonGroup value={state.format} onChange={(v)=>upd("format", v as Format)} options={[{v:"discutie",label:L("DISCUȚIE", "DISCUSSION")},{v:"scris",label:L("SCRIS", "WRITTEN")},{v:"mix",label:"MIX"}]} />
-              <div className="text-[11px] text-[#8b92a8]">{state.format==="discutie"?L("Doar vorbit — rapid", "Spoken only — fast"):state.format==="scris"?L("Silent — introvert friendly", "Silent — introvert friendly"):L("Scris 3 min → discuție — ideal", "3 min writing → discussion — ideal")}</div>
+              <div className="text-[11px] text-[#8b92a8]">{state.format==="discutie"?L("Doar vorbit — rapid", "Spoken only — fast"):state.format==="scris"?L("În liniște — bun pentru introvertiți", "În liniște — bun pentru introvertiți"):L("Scris 3 min → discuție — ideal", "3 min writing → discussion — ideal")}</div>
             </Module>
             <Module title={L("Întrebări", "Questions")} infoKey="Întrebări" onInfo={setInfoKey}>
               <ButtonGroup value={state.questionType} onChange={(v)=>upd("questionType", v as QType)} options={[{v:"closed",label:"CLOSED"},{v:"open",label:"OPEN"},{v:"kickass",label:"KICK-ASS"}]} />
@@ -448,7 +452,7 @@ export default function MeetingMixer() {
             <Module title={L("Cine e în cameră", "Who's in the room")} infoKey="Cine e în cameră" onInfo={setInfoKey}>
               <div className="text-[10px] font-bold text-[#8b92a8]">{L("MĂRIME", "SIZE")}</div>
               <ButtonGroup value={state.groupSize} onChange={(v)=>upd("groupSize", v as GroupSizeM)} options={[{v:"small",label:"3-5"},{v:"medium",label:"6-9"},{v:"large",label:"10+"}]} />
-              <div className="pt-2"><HSlider low={L("OMOGEN — safe", "HOMOGENEOUS — safe")} high={L("HETEROGEN — far", "HETEROGENEOUS — far")} value={state.groupMix} onChange={(v)=>upd("groupMix",v)} /></div>
+              <div className="pt-2"><HSlider low={L("OMOGEN — sigur", "HOMOGENEOUS — safe")} high={L("ETEROGEN — departe", "HETEROGENEOUS — far")} value={state.groupMix} onChange={(v)=>upd("groupMix",v)} /></div>
             </Module>
             <Module title={L("Energia", "Energy")} infoKey="Energia" onInfo={setInfoKey}>
               <ButtonGroup value={state.energy} onChange={(v)=>upd("energy", v as EnergyM)} options={[{v:"low",label:"LOW"},{v:"mid",label:"MID"},{v:"high",label:"HIGH"}]} />

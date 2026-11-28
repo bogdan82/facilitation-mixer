@@ -49,11 +49,13 @@ export async function POST(req: NextRequest) {
     form.set("email", cleanEmail);
     if (cleanName) form.set("name", cleanName);
     form.set("double_optin", "0"); // we already have GDPR via checkbox, no double opt-in needed; change to 1 if you want
-    form.set("update_subscriber", "1");
+    // Manager signups go into the shared leads list: never overwrite an existing contact there.
+    form.set("update_subscriber", source === "manager" ? "0" : "1");
     // Acumbamail expects merge fields as merge_fields[KEY]=value, not a JSON blob
     form.set("merge_fields[email]", cleanEmail);
     if (cleanName) form.set("merge_fields[NAME]", cleanName);
     form.set("merge_fields[SOURCE]", source || "facilitation-mixer");
+    if (source === "manager") form.set("merge_fields[SURSA]", "meeting-mixer");
     form.set("merge_fields[GDPR]", "1");
 
     const acResp = await fetch("https://acumbamail.com/api/1/addSubscriber/", {
