@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
+// Bricolage Grotesque = Școala de Facilitare typeface (headings + body in the "scoala" theme).
+// latin-ext carries ș/ț.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+});
+// Geist stays loaded only for the "classic" theme.
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space",
   subsets: ["latin"],
 });
 
@@ -25,9 +25,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ro"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      data-theme="scoala"
+      suppressHydrationWarning
+      className={`${bricolage.variable} ${geistSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#0f1115]"><LangProvider>{children}</LangProvider></body>
+      <head>
+        {/* Applies the saved theme before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col"><LangProvider>{children}</LangProvider></body>
     </html>
   );
 }

@@ -1,27 +1,193 @@
 @import "tailwindcss";
 
+/* ── Brand palette (scoaladefacilitare.ro) ───────────────── */
 :root {
+  --wall: #2a1a89;
+  --wall-deep: #1a0862;
+  --paper: #f8f7f1;
+  --ink: #131433;
+  --yellow: #ffe648;
+  --hot: #ff343e;
+  --hot-ink: #b00a1d;
+  --pink: #ff8fc3;
+  --blue: #74d1ff;
+  --mint: #70f6b5;
+  --orange: #ffa742;
+}
+
+/* ── Theme "scoala" (default) — Consola Școlii ───────────── */
+:root,
+:root[data-theme="scoala"] {
+  --bg: var(--wall-deep);
+  --panel: #22137a;
+  --panel-2: var(--wall);
+  --border: rgb(255 255 255 / 0.14);
+  --border-soft: rgb(255 255 255 / 0.09);
+  --border-hover: rgb(255 255 255 / 0.32);
+  --accent: var(--yellow);
+  --accent-hover: #fff07a;
+  --accent-2: var(--yellow);
+  --accent-ink: var(--ink);
+  --text: #f1eeff;
+  --text-soft: #d9d3f7;
+  --muted: #c9c2f2;
+  --faint: #a69fe0;
+  --placeholder: #8e86d1;
+  --live: var(--hot);
+  --good: var(--mint);
+  --warn: var(--orange);
+  --bad: var(--hot);
+  --bad-soft: #ffb3b7;
+  --info: var(--blue);
+  --on-good: var(--ink);
+  --strat-a: var(--yellow);
+  --strat-b: var(--yellow);
+  --strat-c: var(--yellow);
+  --on-strat-a: var(--ink);
+  --on-strat-b: var(--ink);
+  --on-strat-c: var(--ink);
+  --q-ar: var(--orange);
+  --q-as: var(--mint);
+  --q-wr: var(--pink);
+  --q-ws: var(--blue);
+  --mm: var(--blue);
+  --mm-2: #b3e5ff;
+  --mm-hover: #98dcff;
+  --mm-ink: var(--ink);
+  --tint-warn: color-mix(in srgb, var(--orange) 10%, var(--panel));
+  --tint-warn-2: color-mix(in srgb, var(--orange) 16%, var(--panel));
+  --tint-bad: color-mix(in srgb, var(--hot) 12%, var(--panel));
+  --tint-bad-2: color-mix(in srgb, var(--hot) 18%, var(--panel));
+  --tint-good: color-mix(in srgb, var(--mint) 9%, var(--panel));
+  --tint-info: color-mix(in srgb, var(--blue) 12%, var(--panel));
+  --tint-pro: color-mix(in srgb, var(--yellow) 7%, var(--panel));
+  --tint-mm: var(--panel);
+  --tint-mm2: color-mix(in srgb, var(--blue) 8%, var(--panel));
+  --monitor-from: var(--panel);
+  --glow: rgb(255 230 72 / 0.3);
+  --glow-2: rgb(255 230 72 / 0.55);
+  --glow-mm: rgb(116 209 255 / 0.35);
+  --scroll-track: var(--wall-deep);
+  --scroll-thumb: rgb(255 255 255 / 0.2);
+  --scroll-thumb-hover: rgb(255 255 255 / 0.32);
+  --font-body: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+/* ── Theme "classic" — the previous dark/orange look ─────── */
+:root[data-theme="classic"] {
   --bg: #0f1115;
   --panel: #1a1d24;
-  --panel2: #232731;
+  --panel-2: #232731;
   --border: #2e3440;
+  --border-soft: #1e222b;
+  --border-hover: #3a4152;
   --accent: #ff8c2a;
-  --accent2: #ffd166;
+  --accent-hover: #ff9a3d;
+  --accent-2: #ffd166;
+  --accent-ink: #111;
   --text: #e8eaf0;
+  --text-soft: #cbd5e1;
   --muted: #8b92a8;
+  --faint: #6b7280;
+  --placeholder: #4b5563;
+  --live: #ef4444;
+  --good: #22c55e;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --bad-soft: #fca5a5;
+  --info: #3b82f6;
+  --on-good: #fff;
+  --strat-a: #22c55e;
+  --strat-b: #ef4444;
+  --strat-c: #ffd166;
+  --on-strat-a: #fff;
+  --on-strat-b: #fff;
+  --on-strat-c: #111;
+  --q-ar: #f59e0b;
+  --q-as: #22c55e;
+  --q-wr: #ef4444;
+  --q-ws: #3b82f6;
+  --mm: #0ea5e9;
+  --mm-2: #22d3ee;
+  --mm-hover: #0284c7;
+  --mm-ink: #fff;
+  --tint-warn: #1a160f;
+  --tint-warn-2: #2a1f0f;
+  --tint-bad: #1a1212;
+  --tint-bad-2: #2a1212;
+  --tint-good: #0f1a14;
+  --tint-info: #121a2a;
+  --tint-pro: #1c1a16;
+  --tint-mm: #0c1a22;
+  --tint-mm2: #0f1a1e;
+  --monitor-from: #1a160f;
+  --glow: rgb(255 140 42 / 0.4);
+  --glow-2: rgb(255 209 102 / 0.6);
+  --glow-mm: rgb(14 165 233 / 0.35);
+  --scroll-track: #0f1115;
+  --scroll-thumb: #2e3440;
+  --scroll-thumb-hover: #3a4152;
+  --font-body: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Tailwind utilities backed by the vars above (bg-panel, text-muted, border-line…) */
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--border);
+  --color-line-soft: var(--border-soft);
+  --color-line-hover: var(--border-hover);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-2: var(--accent-2);
+  --color-on-accent: var(--accent-ink);
+  --color-fg: var(--text);
+  --color-fg-soft: var(--text-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-placeholder: var(--placeholder);
+  --color-live: var(--live);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-on-good: var(--on-good);
+  --color-strat-a: var(--strat-a);
+  --color-strat-b: var(--strat-b);
+  --color-strat-c: var(--strat-c);
+  --color-on-strat-a: var(--on-strat-a);
+  --color-on-strat-b: var(--on-strat-b);
+  --color-on-strat-c: var(--on-strat-c);
+  --color-mm: var(--mm);
+  --color-mm-2: var(--mm-2);
+  --color-mm-hover: var(--mm-hover);
+  --color-mm-ink: var(--mm-ink);
+  --color-tint-warn: var(--tint-warn);
+  --color-tint-warn-2: var(--tint-warn-2);
+  --color-tint-bad: var(--tint-bad);
+  --color-tint-bad-2: var(--tint-bad-2);
+  --color-tint-good: var(--tint-good);
+  --color-tint-info: var(--tint-info);
+  --color-tint-pro: var(--tint-pro);
+  --color-tint-mm: var(--tint-mm);
+  --color-tint-mm2: var(--tint-mm2);
+  --color-monitor-from: var(--monitor-from);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* custom scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0f1115; }
-::-webkit-scrollbar-thumb { background: #2e3440; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #3a4152; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
 /* range slider reset */
 input[type="range"] {
@@ -32,6 +198,15 @@ input[type="range"] {
 }
 
 input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--border); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 999px; background: var(--accent2); border: 2px solid #fff; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 999px; background: var(--accent-2); border: 2px solid #fff; }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--border); }
-input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--accent2); border: 2px solid #fff; }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--accent-2); border: 2px solid #fff; }
+
+/* mobile bottom bar: keep content clear of it */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+}
+
+/* "live" indicator: hot red, only for live/alert */
+.live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 28%, transparent); display: inline-block; flex-shrink: 0; }
+:root[data-theme="classic"] .live-dot { display: none; }

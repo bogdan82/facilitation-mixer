@@ -42,6 +42,17 @@ const DICT = {
     credits: "Credite & licență",
     newDesign: "Design nou",
     newMeeting: "Ședință nouă",
+    themeClassic: "Temă veche",
+    themeSchool: "Tema Școlii",
+    themeTitle: "Schimbă aspectul aplicației",
+    byline: "de la Școala de Facilitare",
+    shortName: "Mixer",
+    footerSchool: "Un instrument gratuit al Școlii de Facilitare →",
+    moreOptions: "Mai multe opțiuni",
+    closeMenu: "Închide",
+    menuMode: "Mod",
+    menuLook: "Aspect",
+    menuLang: "Limbă",
     // email modal
     emailTitleFac: "Primește ghidul personalizat",
     emailTitleMgr: "Primește ghidul pentru ședință",
@@ -97,6 +108,17 @@ const DICT = {
     credits: "Credits & license",
     newDesign: "New design",
     newMeeting: "New meeting",
+    themeClassic: "Classic look",
+    themeSchool: "School theme",
+    themeTitle: "Switch the app's look",
+    byline: "by Școala de Facilitare",
+    shortName: "Mixer",
+    footerSchool: "A free tool by Școala de Facilitare →",
+    moreOptions: "More options",
+    closeMenu: "Close",
+    menuMode: "Mode",
+    menuLook: "Look",
+    menuLang: "Language",
     emailTitleFac: "Get your personalised playbook",
     emailTitleMgr: "Get your meeting playbook",
     emailSubFac: "The PDF includes a diagnostic, a checklist and 3 step-by-step activities. You download it right away, and by email you get facilitation resources (1–2 a month, unsubscribe anytime).",
@@ -160,9 +182,9 @@ export const useLang = () => useContext(LangContext);
 export function LangSwitch() {
   const { lang, setLang } = useLang();
   return (
-    <div className="flex rounded-lg overflow-hidden border border-[#2e3440] bg-[#1a1d24] p-0.5" role="group" aria-label="Language">
+    <div className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5" role="group" aria-label="Language">
       {(["ro", "en"] as const).map((l) => (
-        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`px-2.5 py-1.5 rounded-md text-xs font-bold uppercase transition ${lang === l ? "bg-white text-[#111]" : "text-[#8b92a8] hover:text-white"}`}>{l}</button>
+        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`px-2.5 py-1.5 rounded-md text-xs font-bold uppercase transition ${lang === l ? "bg-white text-on-accent" : "text-muted hover:text-white"}`}>{l}</button>
       ))}
     </div>
   );
@@ -175,7 +197,7 @@ export function InfoButton({ onClick, size = "md" }: { onClick: () => void; size
       onClick={onClick}
       title={t.guideTitle}
       aria-label={t.guideTitle}
-      className={`inline-flex items-center gap-1 rounded-full border border-[#ff8c2a]/40 bg-[#ff8c2a]/10 text-[#ffb36b] font-bold hover:bg-[#ff8c2a] hover:text-[#111] hover:border-[#ff8c2a] transition shrink-0 ${size === "sm" ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]"}`}
+      className={`inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 text-accent-2 font-bold hover:bg-accent hover:text-on-accent hover:border-accent transition shrink-0 ${size === "sm" ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]"}`}
     >
       <svg viewBox="0 0 16 16" className={size === "sm" ? "w-2.5 h-2.5" : "w-3 h-3"} fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm0 3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM9.25 12h-2.5v-1h.75V8H6.75V7h2v4h.5v1Z" /></svg>
       {t.guide}
