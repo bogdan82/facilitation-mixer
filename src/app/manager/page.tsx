@@ -7,7 +7,6 @@ import { useLang, useL, useTr, useVal, LangSwitch, InfoButton, type L as Tr } fr
 import { INFO_M_EN } from "@/lib/content-en";
 import { buildPdfHtml, printPdfWindow } from "@/lib/pdf";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { MobileMenu, MenuLabel, MobileActionBar } from "@/components/MobileMenu";
 import { SchoolFooter } from "@/components/SchoolFooter";
 
@@ -139,7 +138,7 @@ function ButtonGroup({ value, options, onChange }: { value: string; options: { v
   return (
     <div className="flex flex-wrap gap-1.5">
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wide border transition-all ${value === o.v ? "bg-mm text-mm-ink border-mm shadow-[0_0_10px_var(--glow-mm)]" : "bg-canvas text-muted border-line hover:border-line-hover hover:text-fg"}`}>{tr(o.label)}</button>
+        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tracking-wide border transition-all ${value === o.v ? "bg-mm text-mm-ink border-mm shadow-[0_0_10px_var(--glow-mm)]" : "bg-canvas text-muted border-line hover:border-line-hover hover:text-fg"}`}>{tr(o.label)}</button>
       ))}
     </div>
   );
@@ -148,13 +147,13 @@ function HSlider({ label, low, high, value, onChange, accent }: { label?: string
   const tr = useTr();
   return (
     <div className="space-y-1.5">
-      {label && <div className="text-[10px] tracking-[0.08em] font-bold text-muted">{label}</div>}
+      {label && <div className="text-xs tracking-[0.08em] font-bold text-muted">{label}</div>}
       <div className="relative h-1.5 bg-canvas rounded-full border border-line-soft">
         <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${value}%`, background: accent || "linear-gradient(90deg,var(--mm),var(--mm-2))" }} />
         <div className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white border-2 border-mm rounded-full shadow-md" style={{ left: `calc(${value}% - 7px)` }} />
         <input type="range" min={0} max={100} value={value} onChange={(e) => onChange(parseInt(e.target.value))} className="absolute inset-0 w-full h-full opacity-0" />
       </div>
-      <div className="flex justify-between text-[10px] tracking-wide">
+      <div className="flex justify-between text-xs tracking-wide">
         <span className={value < 35 ? "text-mm font-bold" : "text-muted"}>{tr(low)}</span>
         <span className={value > 65 ? "text-mm font-bold" : "text-muted"}>{tr(high)}</span>
       </div>
@@ -163,9 +162,9 @@ function HSlider({ label, low, high, value, onChange, accent }: { label?: string
 }
 function Module({ title, children, pro, infoKey, onInfo }: { title: string; children: React.ReactNode; pro?: boolean; infoKey?: string; onInfo?: (k: string) => void }) {
   return (
-    <div className={`rounded-xl border p-3 space-y-3 ${pro ? "bg-tint-mm2 border-mm/30" : "bg-panel-2 border-line"}`}>
+    <div className={`shadow-card rounded-xl border p-3 space-y-3 ${pro ? "bg-tint-mm2 border-mm/30" : "bg-panel-2 border-line"}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-bold tracking-[0.08em] text-fg flex items-center gap-1.5 flex-1 min-w-0">{title}</div>
+        <div className="text-xs font-bold tracking-[0.08em] text-fg flex items-center gap-1.5 flex-1 min-w-0">{title}</div>
         <div className="flex items-center gap-1.5 shrink-0">
           {infoKey && INFO_M[infoKey] && <InfoButton onClick={() => onInfo?.(infoKey)} />}
           <div className={`w-1.5 h-1.5 rounded-full ${pro ? "bg-mm" : "bg-line"}`} />
@@ -183,8 +182,8 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative bg-panel border border-line rounded-2xl max-w-[520px] w-full p-6 shadow-2xl max-h-[85vh] overflow-auto">
-        <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-panel-2 border border-line flex items-center justify-center text-muted hover:text-white">✕</button>
-        <div className="text-[11px] font-black tracking-[0.12em] text-mm mb-1">{t.guideLabel} MANAGER</div>
+        <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-panel-2 border border-line flex items-center justify-center text-muted hover:text-fg">✕</button>
+        <div className="text-xs font-black tracking-[0.12em] text-mm mb-1">{t.guideLabel} MANAGER</div>
         <h3 className="text-lg font-black leading-tight pr-6">{d.title}</h3>
         <div className="mt-4 space-y-3 text-sm leading-relaxed">
           <div><span className="font-bold text-mm">{t.what}</span> <span className="text-fg-soft">{d.what}</span></div>
@@ -286,7 +285,7 @@ export default function MeetingMixer() {
       <InfoModal infoKey={infoKey} onClose={() => setInfoKey(null)} />
       <EmailCaptureModal open={showEmailModal} onClose={() => setShowEmailModal(false)} onSuccess={() => { setShowEmailModal(false); generatePdf(); }} source="manager" />
       {/* HEADER */}
-      <header className="sticky top-0 z-40 backdrop-blur bg-canvas/90 border-b border-line-soft">
+      <header className="sticky top-0 z-40 backdrop-blur bg-canvas/90 border-b border-header-line">
         {/* phones: one 52px row */}
         <div className="md:hidden h-[52px] px-3 flex items-center gap-2">
           <Logo className="w-8 h-8 text-fg shrink-0" />
@@ -303,13 +302,13 @@ export default function MeetingMixer() {
           <div className="flex items-center gap-3">
             <Logo className="w-10 h-10 text-fg shrink-0" />
             <div>
-              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Meeting Mixer <span className="text-[10px] px-1.5 py-0.5 rounded bg-mm text-mm-ink font-black tracking-wider ml-1">{L("PENTRU MANAGERI", "FOR MANAGERS")}</span></div>
-              <div className="text-[11px] text-muted tracking-wide mt-0.5">{t.byline} · {L("Pregătește ședințe care nu fură timpul — 4 cadrane, 5 minute", "Prepare meetings that don't steal time — 4 quadrants, 5 minutes")}</div>
+              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Meeting Mixer <span className="text-xs px-1.5 py-0.5 rounded bg-mm text-mm-ink font-black tracking-wider ml-1">{L("PENTRU MANAGERI", "FOR MANAGERS")}</span></div>
+              <div className="text-xs text-muted tracking-wide mt-0.5">{t.byline} · {L("Pregătește ședințe care nu fură timpul — 4 cadrane, 5 minute", "Prepare meetings that don't steal time — 4 quadrants, 5 minutes")}</div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <nav className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5 mr-2">
-              <Link href="/" className="px-3 py-1.5 rounded-md text-xs font-bold text-muted hover:text-white">Facilitation Mixer</Link>
+              <Link href="/" className="px-3 py-1.5 rounded-md text-xs font-bold text-muted hover:text-fg">Facilitation Mixer</Link>
               <span className="px-3 py-1.5 rounded-md text-xs font-black bg-mm text-mm-ink">Meeting Mixer</span>
             </nav>
             <select onChange={(e)=>{ if(e.target.value) applyPreset(e.target.value); e.target.value="";}} defaultValue="" className="bg-panel border border-line rounded-lg px-2.5 py-2 text-sm text-muted">
@@ -317,14 +316,13 @@ export default function MeetingMixer() {
               {Object.entries(PRESETS_M).map(([k,p])=><option key={k} value={k}>{L(p.label, p.labelEn)}</option>)}
             </select>
             <button onClick={save} className="px-3.5 py-2 rounded-lg bg-panel border border-line text-sm font-semibold hover:border-line-hover">{t.save} {savedAt && <span className="text-mm-2">· {savedAt}</span>}</button>
-            <button onClick={exportPDF} className="px-4 py-2 rounded-lg bg-mm text-mm-ink text-sm font-black hover:bg-mm-hover shadow-[0_0_12px_var(--glow-mm)]">{t.exportPdf}</button>
+            <button onClick={exportPDF} className="px-4 py-2 rounded-lg border border-cta-line bg-cta text-on-cta text-sm font-black hover:bg-cta-hover transition">{t.exportPdf}</button>
             <LangSwitch />
-            <ThemeToggle />
           </div>
         </div>
-        <div className="max-w-[1480px] mx-auto px-4 pb-2 flex gap-2 text-[11px] text-muted flex-wrap">
+        <div className="max-w-[1480px] mx-auto px-4 pb-2 flex gap-2 text-xs text-muted flex-wrap">
           <span className="hidden md:inline">{t.presets}:</span>
-          {Object.entries(PRESETS_M).map(([k,p])=><button key={k} onClick={()=>applyPreset(k)} className="px-2 py-1 rounded-full bg-panel border border-line hover:border-mm/50 hover:text-white text-[11px]">{L(p.label, p.labelEn)}</button>)}
+          {Object.entries(PRESETS_M).map(([k,p])=><button key={k} onClick={()=>applyPreset(k)} className="px-2 py-1 rounded-full bg-panel border border-line hover:border-mm/50 hover:text-fg text-xs">{L(p.label, p.labelEn)}</button>)}
           <span className="ml-auto hidden lg:inline">{L("💡 5 min de pregătire salvează 30 min de ședință.", "💡 5 min of prep saves 30 min of meeting.")}</span>
         </div>
         </div>
@@ -341,26 +339,25 @@ export default function MeetingMixer() {
         <div>
           <MenuLabel>{t.presets}</MenuLabel>
           <div className="flex flex-wrap gap-1.5">
-            {Object.entries(PRESETS_M).map(([k,p])=><button key={k} onClick={()=>{ applyPreset(k); setMenuOpen(false); }} className="px-2.5 py-1.5 rounded-full bg-canvas border border-line text-[11px]">{L(p.label, p.labelEn)}</button>)}
+            {Object.entries(PRESETS_M).map(([k,p])=><button key={k} onClick={()=>{ applyPreset(k); setMenuOpen(false); }} className="px-2.5 py-1.5 rounded-full bg-canvas border border-line text-xs">{L(p.label, p.labelEn)}</button>)}
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <LangSwitch />
-          <ThemeToggle className="flex-1" />
         </div>
       </MobileMenu>
       <MobileActionBar>
         <button onClick={save} className="flex-1 py-2.5 rounded-full border border-line-hover text-sm font-bold">{t.save} {savedAt && <span className="text-mm-2">· {savedAt}</span>}</button>
-        <button onClick={exportPDF} className="flex-[1.4] py-2.5 rounded-full bg-mm text-mm-ink text-sm font-black">{t.exportPdf}</button>
+        <button onClick={exportPDF} className="flex-[1.4] py-2.5 rounded-full border border-cta-line bg-cta text-on-cta text-sm font-black">{t.exportPdf}</button>
       </MobileActionBar>
 
       {/* MONITOR SIMPLU */}
       <div className="max-w-[1480px] mx-auto w-full px-4 pt-3">
         <div className="rounded-xl border border-mm/20 bg-gradient-to-r from-monitor-from to-panel p-3">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.12em] text-mm"><span className="live-dot" aria-hidden="true" />{L("MONITOR ÎN DIRECT", "MONITOR LIVE")}</span>
-            <span className="text-[11px] text-muted hidden sm:inline">{L("verifică în timpul ședinței", "check during the meeting")}</span>
-            <span className="ml-auto text-[11px] font-mono bg-black/40 border border-white/10 rounded px-2 py-1">{now} · {tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.12em] text-mm"><span className="live-dot" aria-hidden="true" />{L("MONITOR ÎN DIRECT", "MONITOR LIVE")}</span>
+            <span className="text-xs text-muted hidden sm:inline">{L("verifică în timpul ședinței", "check during the meeting")}</span>
+            <span className="ml-auto text-xs font-mono bg-chip border border-chip-line rounded px-2 py-1">{now} · {tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</span>
             <div className="flex gap-1">
               <button onClick={()=>upd("liquidTime", Math.max(-60, state.liquidTime-5))} className="w-7 h-7 rounded bg-panel-2 border border-line text-mm font-bold">−5</button>
               <button onClick={()=>upd("liquidTime",0)} className="px-2 h-7 rounded bg-panel-2 border border-line text-xs text-muted">{tr("reset")}</button>
@@ -369,24 +366,24 @@ export default function MeetingMixer() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{L("ENERGIA GRUPULUI", "FUEL — group energy")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
+              <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{L("ENERGIA GRUPULUI", "FUEL — group energy")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
               <HSlider low="low" high="high" value={state.fuel} onChange={(v)=>upd("fuel",v)} />
-              <div className="text-[10px] text-muted">{state.fuel<35?L("Risc — ia pauză", "Risk — take a break"):state.fuel>70?L("Energie bună", "Good energy"):L("Mediu", "Medium")}</div>
+              <div className="text-xs text-muted">{state.fuel<35?L("Risc — ia pauză", "Risk — take a break"):state.fuel>70?L("Energie bună", "Good energy"):L("Mediu", "Medium")}</div>
             </div>
             <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{tr("SAFE SPACE")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
+              <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{tr("SAFE SPACE")} <InfoButton size="sm" onClick={() => setInfoKey("Siguranță")} /></div>
               <HSlider low="low" high="high" value={state.safeSpace} onChange={(v)=>upd("safeSpace",v)} />
-              {state.safeSpace<40 && state.stakes>60 && <div className="text-[10px] font-bold text-bad bg-bad/10 border border-bad/30 rounded px-1.5 py-1">{L("⚠️ Tăcere", "⚠️ Silence")}</div>}
+              {state.safeSpace<40 && state.stakes>60 && <div className="text-xs font-bold text-bad bg-bad/10 border border-bad/30 rounded px-1.5 py-1">{L("⚠️ Tăcere", "⚠️ Silence")}</div>}
             </div>
             <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-muted">{L("CLARITATE", "CLARITY")}</div>
-              <div className="font-mono text-lg font-black tracking-widest bg-black border border-mm/30 text-mm rounded px-3 py-1 text-center">{now}</div>
-              <div className="text-[10px] text-muted text-center">{tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</div>
+              <div className="text-xs font-bold tracking-wide text-muted">{L("CLARITATE", "CLARITY")}</div>
+              <div className="font-mono text-lg font-black tracking-widest bg-clock border border-mm/30 text-clock-fg-mm rounded px-3 py-1 text-center">{now}</div>
+              <div className="text-xs text-muted text-center">{tr("Liquid")} {state.liquidTime>0?`+${state.liquidTime}`:state.liquidTime} min</div>
             </div>
             <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-              <div className="text-[10px] font-bold tracking-wide text-muted">{L("ANONIMITATE", "ANONYMITY")}</div>
+              <div className="text-xs font-bold tracking-wide text-muted">{L("ANONIMITATE", "ANONYMITY")}</div>
               <HSlider low={L("mică", "low")} high={L("mare", "high")} value={state.anonymity} onChange={(v)=>upd("anonymity",v)} />
-              <div className="text-[10px] text-muted">{state.anonymity>60?L("Pregătește un sondaj anonim", "Prepare an anonymous poll"):L("Opțional", "Optional")}</div>
+              <div className="text-xs text-muted">{state.anonymity>60?L("Pregătește un sondaj anonim", "Prepare an anonymous poll"):L("Opțional", "Optional")}</div>
             </div>
           </div>
         </div>
@@ -400,25 +397,25 @@ export default function MeetingMixer() {
             <span className="text-xs font-bold tracking-wide">{risks.length?`${risks.length} ${t.risks}`: warns.length?`${warns.length} ${t.warnings}`:t.coherent} · {diagnostics.length} {L(diagnostics.length === 1 ? "verificare" : "verificări", diagnostics.length === 1 ? "check" : "checks")}</span>
             <button onClick={()=>setShowCheck(!showCheck)} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-panel-2 border border-line hover:border-mm/50">{showCheck?t.hide:t.checklistMethods}</button>
           </div>
-          <div className="lg:col-span-4 rounded-xl bg-panel-2 border border-line p-3 flex items-center gap-3">
-            <div className="text-[11px] leading-tight"><div className="font-bold tracking-wide">{L("METODE", "METHODS")}</div><div className="text-muted">{methods.map(m=>m.name).join(" · ")}</div></div>
-            <div className="ml-auto text-[11px] px-2 py-1 rounded-full bg-mm text-mm-ink font-black">{methods.length}</div>
+          <div className="lg:col-span-4 shadow-card rounded-xl bg-panel-2 border border-line p-3 flex items-center gap-3">
+            <div className="text-xs leading-tight"><div className="font-bold tracking-wide">{L("METODE", "METHODS")}</div><div className="text-muted">{methods.map(m=>m.name).join(" · ")}</div></div>
+            <div className="ml-auto text-xs px-2 py-1 rounded-full bg-mm text-mm-ink font-black">{methods.length}</div>
           </div>
         </div>
         {showCheck && (
           <div className="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 rounded-xl bg-panel border border-line p-4 space-y-2">
               <div className="text-xs font-black tracking-[0.08em] text-mm">DIAGNOSTIC</div>
-              {diagnostics.map((d,i)=><div key={i} className={`rounded-lg border p-3 text-sm ${d.type==="risk"?"bg-tint-bad-2 border-bad/30":d.type==="warn"?"bg-tint-warn-2 border-warn/30":"bg-tint-good border-good/20"}`}><div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type==="risk"?"bg-bad":d.type==="warn"?"bg-warn":"bg-good"}`} />{d.title}<span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30 border border-white/10">{tr(d.type.toUpperCase())}</span></div><div className="text-xs text-muted mt-1">{d.detail}</div>{d.fix&&<div className="text-xs mt-1.5 font-semibold text-mm">→ {d.fix}</div>}</div>)}
+              {diagnostics.map((d,i)=><div key={i} className={`rounded-lg border p-3 text-sm ${d.type==="risk"?"bg-tint-bad-2 border-bad/30":d.type==="warn"?"bg-tint-warn-2 border-warn/30":"bg-tint-good border-good/20"}`}><div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type==="risk"?"bg-bad":d.type==="warn"?"bg-warn":"bg-good"}`} />{d.title}<span className="ml-auto text-xs px-1.5 py-0.5 rounded bg-chip-2 border border-chip-line">{tr(d.type.toUpperCase())}</span></div><div className="text-xs text-muted mt-1">{d.detail}</div>{d.fix&&<div className="text-xs mt-1.5 font-semibold text-mm">→ {d.fix}</div>}</div>)}
             </div>
             <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-xl bg-panel-2 border border-line p-4">
+              <div className="shadow-card rounded-xl bg-panel-2 border border-line p-4">
                 <div className="text-xs font-black tracking-[0.08em]">{L("VERIFICARE 2 MIN", "2-MIN CHECKLIST")}</div>
                 <ul className="mt-3 space-y-2">{checks.map((c,i)=><li key={i} className="flex gap-2 text-xs leading-relaxed"><input type="checkbox" className="mt-0.5 accent-mm" /><span className="text-fg-soft">{c}</span></li>)}</ul>
               </div>
-              <div className="rounded-xl bg-panel border border-line p-4">
+              <div className="shadow-card rounded-xl bg-panel border border-line p-4">
                 <div className="text-xs font-black tracking-[0.08em]">{L("METODE", "METHODS")}</div>
-                <div className="mt-3 grid gap-2">{methods.map(m=><div key={m.name} className="rounded-lg bg-canvas border border-line-soft p-2.5"><div className="text-xs font-bold">{m.name}</div><div className="text-[11px] text-muted">{m.why} · <span className="text-mm">{m.when}</span></div></div>)}</div>
+                <div className="mt-3 grid gap-2">{methods.map(m=><div key={m.name} className="rounded-lg bg-canvas border border-line-soft p-2.5"><div className="text-xs font-bold">{m.name}</div><div className="text-xs text-muted">{m.why} · <span className="text-mm">{m.when}</span></div></div>)}</div>
               </div>
             </div>
           </div>
@@ -430,26 +427,26 @@ export default function MeetingMixer() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {/* 01 INTENȚIA */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("01 — INTENȚIA", "01 — INTENT")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("01 — INTENȚIA", "01 — INTENT")}</div>
             <Module title={L("Scopul ședinței", "Meeting purpose")} infoKey="Scopul ședinței" onInfo={setInfoKey}>
               <ButtonGroup value={state.purpose} onChange={(v)=>upd("purpose", v as Purpose)} options={[{v:"informare",label:L("INFORMARE", "INFORM")},{v:"consultare",label:L("CONSULTARE", "CONSULT")},{v:"decizie",label:L("DECIZIE", "DECIDE")},{v:"cocreare",label:L("CO-CREARE", "CO-CREATE")}]} />
-              <div className="text-[11px] text-muted bg-canvas rounded-lg p-2 border border-line-soft">{state.purpose==="informare"?L("Dai info, ei ascultă", "You share info, they listen"):state.purpose==="consultare"?L("Ceri input, tu decizi", "You ask for input, you decide"):state.purpose==="decizie"?L("Grupul decide ACUM", "The group decides NOW"): L("Creați împreună, commitment comun", "You create together, shared commitment")}</div>
+              <div className="text-xs text-muted bg-canvas rounded-lg p-2 border border-line-soft">{state.purpose==="informare"?L("Dai info, ei ascultă", "You share info, they listen"):state.purpose==="consultare"?L("Ceri input, tu decizi", "You ask for input, you decide"):state.purpose==="decizie"?L("Grupul decide ACUM", "The group decides NOW"): L("Creați împreună, commitment comun", "You create together, shared commitment")}</div>
             </Module>
             <Module title={L("Rezultat așteptat", "Expected output")} infoKey="Rezultat așteptat" onInfo={setInfoKey}>
               <ButtonGroup value={state.output} onChange={(v)=>upd("output", v as Output)} options={[{v:"claritate",label:L("CLARITATE", "CLARITY")},{v:"optiuni",label:L("OPȚIUNI", "OPTIONS")},{v:"decizie",label:L("DECIZIE", "DECISION")},{v:"commitment",label:L("ANGAJAMENT", "COMMITMENT")}]} />
             </Module>
             <Module title={L("Miza", "Stakes")} infoKey="Miza" onInfo={setInfoKey}>
               <HSlider low={L("mică", "low")} high={L("mare", "high")} value={state.stakes} onChange={(v)=>upd("stakes",v)} />
-              <div className="text-[11px] text-muted">{state.stakes>65?L("Miză mare — crește siguranța", "High stakes — raise safety"):state.stakes<35?L("Miză mică — poți fi mai liber", "Low stakes — you can be freer"):L("Miză medie", "Medium stakes")}</div>
+              <div className="text-xs text-muted">{state.stakes>65?L("Miză mare — crește siguranța", "High stakes — raise safety"):state.stakes<35?L("Miză mică — poți fi mai liber", "Low stakes — you can be freer"):L("Miză medie", "Medium stakes")}</div>
             </Module>
           </div>
 
           {/* 02 PREZENȚA */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("02 — PREZENȚA TA", "02 — YOUR PRESENCE")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("02 — PREZENȚA TA", "02 — YOUR PRESENCE")}</div>
             <Module title={L("Rolul meu", "My role")} infoKey="Rolul meu" onInfo={setInfoKey}>
               <ButtonGroup value={state.leaderRole} onChange={(v)=>upd("leaderRole", v as LeaderRole)} options={[{v:"decident",label:L("DECIDENT", "DECIDER")},{v:"facilitator",label:"FACILITATOR"},{v:"participant",label:"PARTICIPANT"},{v:"observator",label:L("OBSERVATOR", "OBSERVER")}]} />
-              <div className="text-[11px] text-muted">{state.leaderRole==="decident"?L("Tu decizi după consultare", "You decide after consulting"):state.leaderRole==="facilitator"?L("Ții procesul, ei decid", "You hold the process, they decide"):state.leaderRole==="participant"?L("Contribui ca egal", "You contribute as an equal"):L("Doar asculți", "You only listen")}</div>
+              <div className="text-xs text-muted">{state.leaderRole==="decident"?L("Tu decizi după consultare", "You decide after consulting"):state.leaderRole==="facilitator"?L("Ții procesul, ei decid", "You hold the process, they decide"):state.leaderRole==="participant"?L("Contribui ca egal", "You contribute as an equal"):L("Doar asculți", "You only listen")}</div>
             </Module>
             <Module title={L("Cum ascult", "How I listen")} infoKey="Cum ascult" onInfo={setInfoKey}>
               <ButtonGroup value={state.listening} onChange={(v)=>upd("listening", v as ListeningM)} options={[{v:"solutie",label:L("SOLUȚIONEZ", "SOLVE")},{v:"inteleg",label:L("ÎNȚELEG", "UNDERSTAND")},{v:"explorez",label:L("EXPLOREZ", "EXPLORE")}]} />
@@ -461,26 +458,26 @@ export default function MeetingMixer() {
 
           {/* 03 DESIGN */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("03 — DESIGN CONVERSAȚIE", "03 — CONVERSATION DESIGN")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("03 — DESIGN CONVERSAȚIE", "03 — CONVERSATION DESIGN")}</div>
             <Module title={L("Structura", "Structure")} infoKey="Structura" onInfo={setInfoKey}>
               <HSlider low={L("LIBER — grupul conduce", "FREE — the group leads")} high={L("STRICT — limită de timp", "STRICT — limită de timp")} value={state.structure} onChange={(v)=>upd("structure",v)} />
-              <div className="text-[11px] text-center text-muted">{state.structure<35?L("Liber — co-creare", "Free — co-creation"):state.structure>65?L("Strict — decizie rapidă", "Strict — fast decision"):L("Ghidat — echilibrat", "Guided — balanced")}</div>
+              <div className="text-xs text-center text-muted">{state.structure<35?L("Liber — co-creare", "Free — co-creation"):state.structure>65?L("Strict — decizie rapidă", "Strict — fast decision"):L("Ghidat — echilibrat", "Guided — balanced")}</div>
             </Module>
             <Module title="Format" infoKey="Format" onInfo={setInfoKey}>
               <ButtonGroup value={state.format} onChange={(v)=>upd("format", v as Format)} options={[{v:"discutie",label:L("DISCUȚIE", "DISCUSSION")},{v:"scris",label:L("SCRIS", "WRITTEN")},{v:"mix",label:"MIX"}]} />
-              <div className="text-[11px] text-muted">{state.format==="discutie"?L("Doar vorbit — rapid", "Spoken only — fast"):state.format==="scris"?L("În liniște — bun pentru introvertiți", "În liniște — bun pentru introvertiți"):L("Scris 3 min → discuție — ideal", "3 min writing → discussion — ideal")}</div>
+              <div className="text-xs text-muted">{state.format==="discutie"?L("Doar vorbit — rapid", "Spoken only — fast"):state.format==="scris"?L("În liniște — bun pentru introvertiți", "În liniște — bun pentru introvertiți"):L("Scris 3 min → discuție — ideal", "3 min writing → discussion — ideal")}</div>
             </Module>
             <Module title={L("Întrebări", "Questions")} infoKey="Întrebări" onInfo={setInfoKey}>
               <ButtonGroup value={state.questionType} onChange={(v)=>upd("questionType", v as QType)} options={[{v:"closed",label:"CLOSED"},{v:"open",label:"OPEN"},{v:"kickass",label:"KICK-ASS"}]} />
-              <div className="text-[11px] text-muted">{state.questionType==="closed"?L("Claritate (da/nu)", "Clarity (yes/no)"):state.questionType==="open"?L("Explorare", "Exploration"):L("Provocare — schimbă perspectiva", "Challenge — shifts perspective")}</div>
+              <div className="text-xs text-muted">{state.questionType==="closed"?L("Claritate (da/nu)", "Clarity (yes/no)"):state.questionType==="open"?L("Explorare", "Exploration"):L("Provocare — schimbă perspectiva", "Challenge — shifts perspective")}</div>
             </Module>
           </div>
 
           {/* 04 DINAMICA */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("04 — DINAMICA ECHIPEI", "04 — TEAM DYNAMICS")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-mm border-b border-line-soft pb-2">{L("04 — DINAMICA ECHIPEI", "04 — TEAM DYNAMICS")}</div>
             <Module title={L("Cine e în cameră", "Who's in the room")} infoKey="Cine e în cameră" onInfo={setInfoKey}>
-              <div className="text-[10px] font-bold text-muted">{L("MĂRIME", "SIZE")}</div>
+              <div className="text-xs font-bold text-muted">{L("MĂRIME", "SIZE")}</div>
               <ButtonGroup value={state.groupSize} onChange={(v)=>upd("groupSize", v as GroupSizeM)} options={[{v:"small",label:"3-5"},{v:"medium",label:"6-9"},{v:"large",label:"10+"}]} />
               <div className="pt-2"><HSlider low={L("OMOGEN — sigur", "HOMOGENEOUS — safe")} high={L("ETEROGEN — departe", "HETEROGENEOUS — far")} value={state.groupMix} onChange={(v)=>upd("groupMix",v)} /></div>
             </Module>
@@ -489,7 +486,7 @@ export default function MeetingMixer() {
             </Module>
             <Module title={L("Timp", "Time")} infoKey="Timp" onInfo={setInfoKey}>
               <HSlider low={L("GENEROS — profund", "GENEROUS — in depth")} high={L("AMBIȚIOS — multe puncte", "AMBITIOUS — many items")} value={state.timeBox} onChange={(v)=>upd("timeBox",v)} />
-              <div className="text-[11px] text-muted text-center">{state.timeBox>65?L("Taie un punct acum", "Cut an item now"):state.timeBox<35?L("Poți adăuga reflecție", "You can add reflection"):L("Echilibrat", "Balanced")}</div>
+              <div className="text-xs text-muted text-center">{state.timeBox>65?L("Taie un punct acum", "Cut an item now"):state.timeBox<35?L("Poți adăuga reflecție", "You can add reflection"):L("Echilibrat", "Balanced")}</div>
             </Module>
             <Module title={L("Siguranță", "Safety")} infoKey="Siguranță" onInfo={setInfoKey}>
               <HSlider low="low" high="high" value={state.safeSpace} onChange={(v)=>upd("safeSpace",v)} />
@@ -503,7 +500,7 @@ export default function MeetingMixer() {
         <div className="max-w-[1480px] mx-auto px-4 flex flex-wrap gap-3 items-center justify-between text-xs text-muted">
           <div>Meeting Mixer · {L("Pentru manageri & lideri", "For managers & leaders")} · <Link href="/" className="text-mm underline">← Facilitation Mixer PRO</Link></div>
           <SchoolFooter campaign="footer-manager" />
-          <div className="hidden md:flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg bg-mm text-mm-ink font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-panel-2 border border-line font-semibold">{t.save}</button></div>
+          <div className="hidden md:flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg border border-cta-line bg-cta text-on-cta font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-panel-2 border border-line font-semibold">{t.save}</button></div>
         </div>
       </footer>
     </div>

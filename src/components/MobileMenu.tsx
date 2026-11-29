@@ -25,7 +25,7 @@ export function MobileMenu({ open, onClose, children }: { open: boolean; onClose
 }
 
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[10px] font-black tracking-[0.12em] text-muted uppercase mb-1.5">{children}</div>;
+  return <div className="text-xs font-black tracking-[0.12em] text-muted uppercase mb-1.5">{children}</div>;
 }
 
 // Fixed bottom bar with the primary actions (phones only).

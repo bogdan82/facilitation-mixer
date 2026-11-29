@@ -42,9 +42,6 @@ const DICT = {
     credits: "Credite & licență",
     newDesign: "Design nou",
     newMeeting: "Ședință nouă",
-    themeClassic: "Temă portocalie",
-    themeSchool: "Temă indigo",
-    themeTitle: "Schimbă aspectul aplicației",
     byline: "de la Școala de Facilitare",
     shortName: "Mixer",
     footerSchool: "Un instrument gratuit al Școlii de Facilitare →",
@@ -108,9 +105,6 @@ const DICT = {
     credits: "Credits & license",
     newDesign: "New design",
     newMeeting: "New meeting",
-    themeClassic: "Orange theme",
-    themeSchool: "Indigo theme",
-    themeTitle: "Switch the app's look",
     byline: "by Școala de Facilitare",
     shortName: "Mixer",
     footerSchool: "A free tool by Școala de Facilitare →",
@@ -184,7 +178,7 @@ export function LangSwitch() {
   return (
     <div className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5" role="group" aria-label="Language">
       {(["ro", "en"] as const).map((l) => (
-        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`px-2.5 py-1.5 rounded-md text-xs font-bold uppercase transition ${lang === l ? "bg-white text-on-accent" : "text-muted hover:text-white"}`}>{l}</button>
+        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`px-2.5 py-1.5 rounded-md text-xs font-bold uppercase transition ${lang === l ? "bg-sel text-on-sel" : "text-muted hover:text-fg"}`}>{l}</button>
       ))}
     </div>
   );

@@ -6,7 +6,6 @@ import { useLang, useL, useTr, useVal, LangSwitch, InfoButton, type L as Tr } fr
 import { INFO_DATA_EN } from "@/lib/content-en";
 import { buildPdfHtml, printPdfWindow } from "@/lib/pdf";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { MobileMenu, MenuLabel, MobileActionBar } from "@/components/MobileMenu";
 import { SchoolFooter } from "@/components/SchoolFooter";
 
@@ -354,8 +353,8 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative bg-panel border border-line rounded-2xl max-w-[520px] w-full p-6 shadow-2xl max-h-[85vh] overflow-auto">
-        <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-panel-2 border border-line flex items-center justify-center text-muted hover:text-white">✕</button>
-        <div className="text-[11px] font-black tracking-[0.12em] text-accent mb-1">{t.guideLabel}</div>
+        <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-panel-2 border border-line flex items-center justify-center text-muted hover:text-fg">✕</button>
+        <div className="text-xs font-black tracking-[0.12em] text-accent mb-1">{t.guideLabel}</div>
         <h3 className="text-lg font-black leading-tight pr-6">{d.title}</h3>
         <div className="mt-4 space-y-3 text-sm leading-relaxed">
           <div><span className="font-bold text-accent-2">{t.what}</span> <span className="text-fg-soft">{d.what}</span></div>
@@ -372,11 +371,11 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
 
 // ─── ENGAGEMENT MAP ───────────────────────────────────────
 // Order = screen position: engaged on top, resisting on the left.
-const QUADRANTS: { key: Quadrant; title: [string, string]; action: [string, string]; color: string }[] = [
-  { key: "activeResist", title: ["Implicați · se opun", "Engaged · resisting"], action: ["Ascultă obiecția", "Hear the objection"], color: "var(--q-ar)" },
-  { key: "activeSupport", title: ["Implicați · susțin", "Engaged · supporting"], action: ["Mergi mai departe", "Keep going"], color: "var(--q-as)" },
-  { key: "withdrawnResist", title: ["Retrași · se opun", "Withdrawn · resisting"], action: ["Oprește și întreabă", "Stop and ask"], color: "var(--q-wr)" },
-  { key: "withdrawnSupport", title: ["Retrași · susțin", "Withdrawn · supporting"], action: ["Activează în perechi", "Activate in pairs"], color: "var(--q-ws)" },
+const QUADRANTS: { key: Quadrant; title: [string, string]; action: [string, string]; color: string; bg: string; bgOff: string }[] = [
+  { key: "activeResist", title: ["Implicați · se opun", "Engaged · resisting"], action: ["Ascultă obiecția", "Hear the objection"], color: "var(--q-ar)", bg: "var(--q-ar-bg)", bgOff: "var(--q-ar-bg-off)" },
+  { key: "activeSupport", title: ["Implicați · susțin", "Engaged · supporting"], action: ["Mergi mai departe", "Keep going"], color: "var(--q-as)", bg: "var(--q-as-bg)", bgOff: "var(--q-as-bg-off)" },
+  { key: "withdrawnResist", title: ["Retrași · se opun", "Withdrawn · resisting"], action: ["Oprește și întreabă", "Stop and ask"], color: "var(--q-wr)", bg: "var(--q-wr-bg)", bgOff: "var(--q-wr-bg-off)" },
+  { key: "withdrawnSupport", title: ["Retrași · susțin", "Withdrawn · supporting"], action: ["Activează în perechi", "Activate in pairs"], color: "var(--q-ws)", bg: "var(--q-ws-bg)", bgOff: "var(--q-ws-bg-off)" },
 ];
 
 function EngagementMap({ counts, onChange }: { counts: Record<Quadrant, number>; onChange: (c: Record<Quadrant, number>) => void }) {
@@ -385,25 +384,25 @@ function EngagementMap({ counts, onChange }: { counts: Record<Quadrant, number>;
   const set = (k: Quadrant, n: number) => onChange({ ...counts, [k]: Math.max(0, n) });
   return (
     <div className="space-y-2">
-      <div className="text-[11px] text-muted">{L("Câți participanți vezi acum în fiecare stare? Apasă + pentru fiecare.", "How many participants do you see in each state right now? Tap + for each.")}</div>
+      <div className="text-xs text-muted">{L("Câți participanți vezi acum în fiecare stare? Apasă + pentru fiecare.", "How many participants do you see in each state right now? Tap + for each.")}</div>
       <div className="grid grid-cols-2 gap-2">
         {QUADRANTS.map((q) => {
           const n = counts[q.key];
           const title = L(...q.title);
           return (
-            <div key={q.key} className="rounded-lg border p-2 flex flex-col gap-1.5" style={{ borderColor: n ? q.color : "var(--border)", background: `color-mix(in srgb, ${q.color} ${n ? 15 : 5}%, transparent)` }}>
-              <div className="text-[11px] font-bold leading-tight" style={{ color: q.color }}>{title}</div>
+            <div key={q.key} className="rounded-lg border p-2 flex flex-col gap-1.5" style={{ borderColor: n ? q.color : "var(--border)", background: n ? q.bg : q.bgOff }}>
+              <div className="text-xs font-bold leading-tight" style={{ color: q.color }}>{title}</div>
               <div className="flex items-center justify-between gap-2">
                 <button onClick={() => set(q.key, n - 1)} disabled={n === 0} aria-label={`− ${title}`} className="w-9 h-9 rounded-lg bg-panel border border-line text-lg font-black text-muted disabled:opacity-30">−</button>
                 <span className="text-2xl font-black tabular-nums">{n}</span>
                 <button onClick={() => set(q.key, n + 1)} aria-label={`+ ${title}`} className="w-9 h-9 rounded-lg text-lg font-black text-on-accent" style={{ background: q.color }}>+</button>
               </div>
-              <div className="text-[11px] leading-tight text-fg">→ {L(...q.action)}</div>
+              <div className="text-xs leading-tight text-fg">→ {L(...q.action)}</div>
             </div>
           );
         })}
       </div>
-      <div className="flex items-center justify-between text-[11px] text-muted">
+      <div className="flex items-center justify-between text-xs text-muted">
         <span>{L("Total numărați", "Total counted")}: <b className="text-fg">{total}</b></span>
         <button onClick={() => onChange(DEFAULT_STATE.engagement)} disabled={total === 0} className="px-3 py-1 rounded bg-panel border border-line disabled:opacity-40">{L("resetează", "reset")}</button>
       </div>
@@ -413,11 +412,11 @@ function EngagementMap({ counts, onChange }: { counts: Record<Quadrant, number>;
 
 // ─── INTERVENTION BUTTONS ─────────────────────────────────
 const STRATEGIES: { mode: string; a: number; c: number; when: [string, string]; active: string }[] = [
-  { mode: "Collaborating ✓", a: 80, c: 80, when: ["Miză mare și ai timp", "High stakes and you have time"], active: "bg-strat-a text-on-strat-a border-strat-a" },
-  { mode: "Competing", a: 80, c: 20, when: ["Criză sau decizie urgentă", "Crisis or urgent decision"], active: "bg-strat-b text-on-strat-b border-strat-b" },
-  { mode: "Accommodating", a: 20, c: 80, when: ["Relația contează mai mult decât punctul tău", "The relationship matters more than your point"], active: "bg-strat-c text-on-strat-c border-strat-c" },
-  { mode: "Avoiding", a: 20, c: 20, when: ["Spiritele sunt încinse, ia o pauză", "Tempers are high, take a break"], active: "bg-strat-c text-on-strat-c border-strat-c" },
-  { mode: "Compromising", a: 50, c: 50, when: ["Timp puțin, fiecare cedează ceva", "Little time, everyone gives a bit"], active: "bg-strat-c text-on-strat-c border-strat-c" },
+  { mode: "Collaborating ✓", a: 80, c: 80, when: ["Miză mare și ai timp", "High stakes and you have time"], active: "bg-strat-a text-on-strat-a border-strat-a-line" },
+  { mode: "Competing", a: 80, c: 20, when: ["Criză sau decizie urgentă", "Crisis or urgent decision"], active: "bg-strat-b text-on-strat-b border-strat-b-line" },
+  { mode: "Accommodating", a: 20, c: 80, when: ["Relația contează mai mult decât punctul tău", "The relationship matters more than your point"], active: "bg-strat-c text-on-strat-c border-strat-c-line" },
+  { mode: "Avoiding", a: 20, c: 20, when: ["Spiritele sunt încinse, ia o pauză", "Tempers are high, take a break"], active: "bg-strat-c text-on-strat-c border-strat-c-line" },
+  { mode: "Compromising", a: 50, c: 50, when: ["Timp puțin, fiecare cedează ceva", "Little time, everyone gives a bit"], active: "bg-strat-c text-on-strat-c border-strat-c-line" },
 ];
 
 function strategyFor(a: number, c: number) {
@@ -434,14 +433,14 @@ function StrategyButtons({ assertiveness, cooperativeness, onChange }: { asserti
   const current = strategyFor(assertiveness, cooperativeness);
   return (
     <div className="space-y-2">
-      <div className="text-[11px] text-muted">{L("Cum intervii acum? Alege o strategie.", "How do you step in now? Pick a strategy.")}</div>
+      <div className="text-xs text-muted">{L("Cum intervii acum? Alege o strategie.", "How do you step in now? Pick a strategy.")}</div>
       <div className="space-y-1.5">
         {STRATEGIES.map((st) => {
           const on = st.mode === current;
           return (
             <button key={st.mode} onClick={() => onChange(st.a, st.c)} aria-pressed={on} className={`w-full text-left rounded-lg border px-3 py-2 flex flex-wrap items-baseline gap-x-2 transition ${on ? st.active : "bg-panel border-line hover:border-accent/50"}`}>
               <span className="text-xs font-black">{tr(st.mode.replace(" ✓", ""))}</span>
-              <span className={`text-[11px] ${on ? "" : "text-muted"}`}>{L(...st.when)}</span>
+              <span className={`text-xs ${on ? "" : "text-muted"}`}>{L(...st.when)}</span>
             </button>
           );
         })}
@@ -479,23 +478,23 @@ function ThomasMatrix({ assertiveness, cooperativeness, onChange }: { assertiven
         className="relative w-full h-[160px] bg-canvas rounded-lg border border-line-soft overflow-hidden select-none touch-none"
       >
         <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
-          <div className="border-r border-b border-line-soft flex items-center justify-center text-[9px] font-bold tracking-wide text-bad/70 bg-bad/5">{tr("COMPETING")}</div>
-          <div className="border-b border-line-soft flex items-center justify-center text-[9px] font-bold tracking-wide text-good/80 bg-good/10">{tr("COLLABORATING")}</div>
-          <div className="border-r border-line-soft flex items-center justify-center text-[9px] font-bold tracking-wide text-muted/70">{tr("AVOIDING")}</div>
-          <div className="flex items-center justify-center text-[9px] font-bold tracking-wide text-info/70 bg-info/5">{tr("ACCOMMODATING")}</div>
+          <div className="border-r border-b border-line-soft flex items-center justify-center pl-5 text-xs font-bold tracking-wide text-bad bg-bad/5">{tr("COMPETING")}</div>
+          <div className="border-b border-line-soft flex items-center justify-center text-xs font-bold tracking-wide text-good bg-good/10">{tr("COLLABORATING")}</div>
+          <div className="border-r border-line-soft flex items-center justify-center pl-5 text-xs font-bold tracking-wide text-muted/70">{tr("AVOIDING")}</div>
+          <div className="flex items-center justify-center text-xs font-bold tracking-wide text-info bg-info/5">{tr("ACCOMMODATING")}</div>
         </div>
         <div className="absolute top-1/2 left-0 right-0 h-px bg-line/60" />
         <div className="absolute left-1/2 top-0 bottom-0 w-px bg-line/60" />
         <div className="absolute top-1/2 left-1/2 w-2 h-2 bg-accent rounded-full -translate-x-1/2 -translate-y-1/2 border border-white/50" />
-        <div className="absolute text-[7px] font-bold text-muted left-1/2 -translate-x-1/2 top-1 text-center bg-black/40 px-1 rounded">{tr("COMPROMISING")}</div>
+        <div className="absolute text-xs font-bold text-muted left-1/2 -translate-x-1/2 top-1 text-center bg-chip px-1 rounded">{tr("COMPROMISING")}</div>
         <div
           onMouseDown={() => setDragging(true)}
           onTouchStart={() => setDragging(true)}
           className="absolute w-4 h-4 rounded-full bg-accent-2 border-2 border-white shadow-[0_0_10px_var(--glow-2)] cursor-grab active:cursor-grabbing z-10"
           style={{ left: `${assertiveness}%`, bottom: `${cooperativeness}%`, transform: "translate(-50%, 50%)" }}
         />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[8px] tracking-widest font-bold text-muted bg-canvas px-1">{tr("ASSERTIVENESS →")}</div>
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 -rotate-90 text-[8px] tracking-widest font-bold text-muted bg-canvas px-1 origin-center">{tr("COOPERATIVENESS →")}</div>
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-xs tracking-widest font-bold text-muted bg-canvas px-1">{tr("ASSERTIVENESS →")}</div>
+        <div className="absolute left-2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 text-xs tracking-widest font-bold text-muted bg-canvas px-1 origin-center">{tr("COOPERATIVENESS →")}</div>
       </div>
       <div className={`text-xs font-black text-center py-1 rounded border ${label.includes("Collaborating") ? "bg-good text-on-good border-good" : label === "Competing" ? "bg-bad text-on-good border-bad" : "bg-panel text-accent-2 border-line"}`}>{tr(label)}</div>
       <div className="grid grid-cols-2 gap-2">
@@ -512,7 +511,7 @@ function ButtonGroup({ value, options, onChange }: { value: string; options: { v
   return (
     <div className="flex flex-wrap gap-1.5">
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold tracking-wide border transition-all ${value === o.v ? "bg-accent text-on-accent border-accent shadow-[0_0_10px_var(--glow)]" : "bg-canvas text-muted border-line hover:border-line-hover hover:text-fg"}`}>{tr(o.label)}</button>
+        <button key={o.v} onClick={() => onChange(o.v)} className={`px-2.5 py-1.5 rounded-md text-xs font-semibold tracking-wide border transition-all ${value === o.v ? "bg-accent text-on-accent border-accent shadow-[0_0_10px_var(--glow)]" : "bg-canvas text-muted border-line hover:border-line-hover hover:text-fg"}`}>{tr(o.label)}</button>
       ))}
     </div>
   );
@@ -521,13 +520,13 @@ function HSlider({ label, low, high, value, onChange }: { label?: string; low: s
   const tr = useTr();
   return (
     <div className="space-y-1.5">
-      {label && <div className="text-[10px] tracking-[0.08em] font-bold text-muted">{tr(label)}</div>}
+      {label && <div className="text-xs tracking-[0.08em] font-bold text-muted">{tr(label)}</div>}
       <div className="relative h-1.5 bg-canvas rounded-full border border-line-soft">
         <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-accent to-accent-2 rounded-full" style={{ width: `${value}%` }} />
         <div className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-accent-2 border-2 border-white rounded-full shadow-md" style={{ left: `calc(${value}% - 7px)` }} />
         <input type="range" min={0} max={100} value={value} onChange={(e) => onChange(parseInt(e.target.value))} className="absolute inset-0 w-full h-full opacity-0" />
       </div>
-      <div className="flex justify-between text-[10px] tracking-wide">
+      <div className="flex justify-between text-xs tracking-wide">
         <span className={value < 35 ? "text-accent-2 font-bold" : "text-muted"}>{tr(low)}</span>
         <span className={value > 65 ? "text-accent-2 font-bold" : "text-muted"}>{tr(high)}</span>
       </div>
@@ -540,14 +539,14 @@ function VSliders({ items, onChange }: { items: { label: string; low: string; hi
     <div className="flex gap-1 justify-between">
       {items.map((it) => (
         <div key={String(it.key)} className="flex flex-col items-center gap-1 flex-1">
-          <span className="text-[8px] leading-none text-muted text-center h-6 flex items-center">{tr(it.high)}</span>
+          <span className="text-xs leading-none text-muted text-center h-6 flex items-center">{tr(it.high)}</span>
           <div className="relative w-[18px] h-[72px] bg-canvas rounded-full border border-line-soft overflow-hidden">
             <div className="absolute bottom-0 left-0 right-0 bg-accent rounded-full" style={{ height: `${it.value}%` }} />
             <div className="absolute left-1/2 -translate-x-1/2 w-[14px] h-[6px] bg-accent-2 border border-white rounded-sm shadow" style={{ bottom: `calc(${it.value}% - 3px)` }} />
             <input type="range" min={0} max={100} value={it.value} onChange={(e) => onChange(it.key, parseInt(e.target.value))} aria-label={tr(it.label)} style={{ writingMode: "vertical-lr", direction: "rtl" }} className="absolute inset-0 w-full h-full opacity-0 cursor-ns-resize" />
           </div>
-          <span className="text-[8px] leading-none text-muted text-center">{tr(it.low)}</span>
-          <span className="text-[8px] font-bold tracking-wide text-accent-2 text-center leading-none">{tr(it.label)}</span>
+          <span className="text-xs leading-none text-muted text-center">{tr(it.low)}</span>
+          <span className="text-xs font-bold tracking-wide text-accent-2 text-center leading-none">{tr(it.label)}</span>
         </div>
       ))}
     </div>
@@ -556,9 +555,9 @@ function VSliders({ items, onChange }: { items: { label: string; low: string; hi
 function Module({ title, children, accent, pro, infoKey, onInfo }: { title: string; children: React.ReactNode; accent?: boolean; pro?: boolean; infoKey?: string; onInfo?: (k: string) => void }) {
   const tr = useTr();
   return (
-    <div className={`rounded-xl border p-3 space-y-3 ${accent ? "bg-tint-pro border-accent/30" : "bg-panel-2 border-line"} ${pro ? "ring-1 ring-accent/20" : ""}`}>
+    <div className={`shadow-card rounded-xl border p-3 space-y-3 ${accent ? "bg-tint-pro border-accent/30" : "bg-panel-2 border-line"} ${pro ? "ring-1 ring-accent/20" : ""}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-bold tracking-[0.08em] text-fg flex items-center gap-1.5 flex-1 min-w-0">{tr(title)} {pro && <span className="text-[8px] px-1 py-0.5 rounded bg-accent text-on-accent font-black tracking-wider shrink-0">PRO</span>}</div>
+        <div className="text-xs font-bold tracking-[0.08em] text-fg flex items-center gap-1.5 flex-1 min-w-0">{tr(title)} {pro && <span className="text-xs px-1 py-0.5 rounded bg-accent text-on-accent font-black tracking-wider shrink-0">PRO</span>}</div>
         <div className="flex items-center gap-1.5 shrink-0">
           {infoKey && INFO_DATA[infoKey] && (
             <InfoButton onClick={() => onInfo?.(infoKey)} />
@@ -712,13 +711,13 @@ export default function FacilitationMixer() {
       <InfoModal infoKey={infoKey} onClose={() => setInfoKey(null)} />
       <EmailCaptureModal open={showEmailModal} onClose={() => setShowEmailModal(false)} onSuccess={() => { setShowEmailModal(false); generatePdf(); }} source="facilitation" />
       {/* HEADER */}
-      <header className="sticky top-0 z-40 backdrop-blur bg-canvas/90 border-b border-line-soft">
+      <header className="sticky top-0 z-40 backdrop-blur bg-canvas/90 border-b border-header-line">
         {/* phones: one 52px row */}
         <div className="md:hidden h-[52px] px-3 flex items-center gap-2">
           <Logo className="w-8 h-8 text-fg shrink-0" />
           <span className="font-extrabold tracking-[-0.02em] text-[16px] leading-none">{t.shortName}</span>
           <div className="ml-auto flex rounded-lg overflow-hidden border border-line bg-panel p-0.5">
-            <button onClick={() => setIsPro(false)} aria-pressed={!isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-white text-on-accent" : "text-muted"}`}>2.0</button>
+            <button onClick={() => setIsPro(false)} aria-pressed={!isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted"}`}>2.0</button>
             <button onClick={() => setIsPro(true)} aria-pressed={isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted"}`}>PRO</button>
           </div>
           <button onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label={t.moreOptions} className="w-10 h-10 rounded-lg border border-line bg-panel text-lg font-black leading-none">⋯</button>
@@ -729,18 +728,18 @@ export default function FacilitationMixer() {
           <div className="flex items-center gap-3">
             <Logo className="w-10 h-10 text-fg shrink-0" />
             <div>
-              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Facilitation Mixer <span className={`px-1.5 py-0.5 rounded text-[10px] font-black tracking-wider ml-1 ${isPro ? "bg-accent text-on-accent" : "bg-panel-2 text-muted border border-line"}`}>{isPro ? "PRO 3.1" : tr("2.0 CLASSIC")}</span></div>
-              <div className="text-[11px] text-muted tracking-wide mt-0.5">{t.byline} · {t.tagline}</div>
+              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Facilitation Mixer <span className={`px-1.5 py-0.5 rounded text-xs font-black tracking-wider ml-1 ${isPro ? "bg-accent text-on-accent" : "bg-panel-2 text-muted border border-line"}`}>{isPro ? "PRO 3.1" : tr("2.0 CLASSIC")}</span></div>
+              <div className="text-xs text-muted tracking-wide mt-0.5">{t.byline} · {t.tagline}</div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <nav className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5 mr-1">
               <span className="px-3 py-1.5 rounded-md text-xs font-black bg-accent text-on-accent">{t.facilitation}</span>
-              <a href="/manager" className="px-3 py-1.5 rounded-md text-xs font-bold text-muted hover:text-white">{t.meeting}</a>
+              <a href="/manager" className="px-3 py-1.5 rounded-md text-xs font-bold text-muted hover:text-fg">{t.meeting}</a>
             </nav>
             <div className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5">
-              <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-white text-on-accent" : "text-muted hover:text-white"}`}>{tr("2.0 Classic")}</button>
-              <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted hover:text-white"}`}>3.1 PRO</button>
+              <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted hover:text-fg"}`}>{tr("2.0 Classic")}</button>
+              <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted hover:text-fg"}`}>3.1 PRO</button>
             </div>
             <input value={name} onChange={(e) => setName(e.target.value)} className="bg-panel border border-line rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-accent" placeholder={t.newDesign} aria-label={t.designName} />
             <select onChange={(e) => { if (e.target.value) applyPreset(e.target.value); e.target.value = ""; }} defaultValue="" className="bg-panel border border-line rounded-lg px-2.5 py-2 text-sm text-muted">
@@ -748,15 +747,14 @@ export default function FacilitationMixer() {
               {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{L(p.label, p.labelEn ?? p.label)}</option>)}
             </select>
             <button onClick={save} className="px-3.5 py-2 rounded-lg bg-panel border border-line text-sm font-semibold hover:border-line-hover transition">{t.save} {savedAt && <span className="text-good">· {savedAt}</span>}</button>
-            <button onClick={exportPDF} className="px-4 py-2 rounded-lg bg-accent text-on-accent text-sm font-black hover:bg-accent-hover transition shadow-[0_0_12px_var(--glow)]">{t.exportPdf}</button>
-            <button onClick={reset} className="px-3 py-2 rounded-lg text-sm text-muted hover:text-white">{t.reset}</button>
+            <button onClick={exportPDF} className="px-4 py-2 rounded-lg border border-cta-line bg-cta text-on-cta text-sm font-black hover:bg-cta-hover transition shadow-[0_0_12px_var(--glow)]">{t.exportPdf}</button>
+            <button onClick={reset} className="px-3 py-2 rounded-lg text-sm text-muted hover:text-fg">{t.reset}</button>
             <LangSwitch />
-            <ThemeToggle />
           </div>
         </div>
-        <div className="max-w-[1680px] mx-auto px-4 pb-2 flex gap-2 text-[11px] text-muted flex-wrap">
+        <div className="max-w-[1680px] mx-auto px-4 pb-2 flex gap-2 text-xs text-muted flex-wrap">
           <span className="hidden md:inline">{t.presets}:</span>
-          {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => applyPreset(k)} className="px-2 py-1 rounded-full bg-panel border border-line hover:border-accent/50 hover:text-white transition text-[11px]">{L(p.label, p.labelEn ?? p.label)}</button>)}
+          {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => applyPreset(k)} className="px-2 py-1 rounded-full bg-panel border border-line hover:border-accent/50 hover:text-fg transition text-xs">{L(p.label, p.labelEn ?? p.label)}</button>)}
           <span className="ml-auto hidden lg:inline">{t.proHint}</span>
         </div>
         </div>
@@ -774,18 +772,17 @@ export default function FacilitationMixer() {
         <div>
           <MenuLabel>{t.presets}</MenuLabel>
           <div className="flex flex-wrap gap-1.5">
-            {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => { applyPreset(k); setMenuOpen(false); }} className="px-2.5 py-1.5 rounded-full bg-canvas border border-line text-[11px]">{L(p.label, p.labelEn ?? p.label)}</button>)}
+            {Object.entries(PRESETS).map(([k, p]) => <button key={k} onClick={() => { applyPreset(k); setMenuOpen(false); }} className="px-2.5 py-1.5 rounded-full bg-canvas border border-line text-xs">{L(p.label, p.labelEn ?? p.label)}</button>)}
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={reset} className="px-3 py-2 rounded-lg border border-line text-sm text-muted">{t.reset}</button>
           <LangSwitch />
-          <ThemeToggle className="flex-1" />
         </div>
       </MobileMenu>
       <MobileActionBar>
         <button onClick={save} className="flex-1 py-2.5 rounded-full border border-line-hover text-sm font-bold">{t.save} {savedAt && <span className="text-good">· {savedAt}</span>}</button>
-        <button onClick={exportPDF} className="flex-[1.4] py-2.5 rounded-full bg-accent text-on-accent text-sm font-black">{t.exportPdf}</button>
+        <button onClick={exportPDF} className="flex-[1.4] py-2.5 rounded-full border border-cta-line bg-cta text-on-cta text-sm font-black">{t.exportPdf}</button>
       </MobileActionBar>
 
       {/* MONITOR BAR — only PRO */}
@@ -793,9 +790,9 @@ export default function FacilitationMixer() {
         <div className="max-w-[1680px] mx-auto w-full px-4 pt-3">
           <div className="rounded-xl border border-accent/20 bg-gradient-to-r from-monitor-from to-panel p-3">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.12em] text-accent"><span className="live-dot" aria-hidden="true" />{t.monitorLive}</span>
-              <span className="text-[11px] text-muted hidden sm:inline">{t.monitorSub}</span>
-              <span className="ml-auto text-[11px] font-mono bg-black/40 border border-white/10 rounded px-2 py-1">{now} · {tr("Liquid")} {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-[0.12em] text-accent"><span className="live-dot" aria-hidden="true" />{t.monitorLive}</span>
+              <span className="text-xs text-muted hidden sm:inline">{t.monitorSub}</span>
+              <span className="ml-auto text-xs font-mono bg-chip border border-chip-line rounded px-2 py-1">{now} · {tr("Liquid")} {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min</span>
               <div className="flex gap-1">
                 <button onClick={() => upd("liquidTime", Math.max(-60, state.liquidTime - 5))} className="w-7 h-7 rounded bg-panel-2 border border-line text-accent font-bold">−5</button>
                 <button onClick={() => upd("liquidTime", 0)} className="px-2 h-7 rounded bg-panel-2 border border-line text-xs text-muted">{tr("reset")}</button>
@@ -804,56 +801,56 @@ export default function FacilitationMixer() {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{tr("FOCUS")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
+                <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{tr("FOCUS")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="1st order" high="2nd order" value={state.focusOrder} onChange={(v) => upd("focusOrder", v)} />
-                <div className="text-[10px] text-muted leading-tight">{state.focusOrder < 40 ? L("Observi ce se întâmplă", "You observe what's happening") : L("Interpretezi ce înseamnă", "You interpret what it means")}</div>
+                <div className="text-xs text-muted leading-tight">{state.focusOrder < 40 ? L("Observi ce se întâmplă", "You observe what's happening") : L("Interpretezi ce înseamnă", "You interpret what it means")}</div>
               </div>
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{tr("FUEL")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
+                <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{tr("FUEL")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <div className="text-[9px] text-muted text-center">{L("TU", "YOU")}</div>
+                    <div className="text-xs text-muted text-center">{L("TU", "YOU")}</div>
                     <div className="h-16 bg-panel rounded-full border border-line-soft relative overflow-hidden mx-auto w-6">
                       <div className="absolute bottom-0 left-0 right-0 rounded-full" style={{ height: `${state.fuelFacilitator}%`, background: state.fuelFacilitator < 30 ? "var(--bad)" : state.fuelFacilitator < 60 ? "var(--warn)" : "var(--good)" }} />
                     </div>
                     <input type="range" min={0} max={100} value={state.fuelFacilitator} onChange={(e) => upd("fuelFacilitator", parseInt(e.target.value))} aria-label={L("Energie facilitator", "Facilitator fuel")} className="w-full mt-2 h-4" />
-                    <div className="text-[9px] text-center font-bold" style={{ color: state.fuelFacilitator < 30 ? "var(--bad)" : "var(--muted)" }}>{state.fuelFacilitator}%</div>
+                    <div className="text-xs text-center font-bold" style={{ color: state.fuelFacilitator < 30 ? "var(--bad)" : "var(--muted)" }}>{state.fuelFacilitator}%</div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-muted text-center">{L("GRUP", "GROUP")}</div>
+                    <div className="text-xs text-muted text-center">{L("GRUP", "GROUP")}</div>
                     <div className="h-16 bg-panel rounded-full border border-line-soft relative overflow-hidden mx-auto w-6">
                       <div className="absolute bottom-0 left-0 right-0 rounded-full" style={{ height: `${state.fuelParticipants}%`, background: state.fuelParticipants < 30 ? "var(--bad)" : state.fuelParticipants < 60 ? "var(--warn)" : "var(--good)" }} />
                     </div>
                     <input type="range" min={0} max={100} value={state.fuelParticipants} onChange={(e) => upd("fuelParticipants", parseInt(e.target.value))} aria-label={L("Energie grup", "Group fuel")} className="w-full mt-2 h-4" />
-                    <div className="text-[9px] text-center font-bold" style={{ color: state.fuelParticipants < 30 ? "var(--bad)" : "var(--muted)" }}>{state.fuelParticipants}%</div>
+                    <div className="text-xs text-center font-bold" style={{ color: state.fuelParticipants < 30 ? "var(--bad)" : "var(--muted)" }}>{state.fuelParticipants}%</div>
                   </div>
                 </div>
               </div>
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{tr("SAFE SPACE / STAKES")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
+                <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{tr("SAFE SPACE / STAKES")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="safe low" high="safe high" value={state.safeSpace} onChange={(v) => upd("safeSpace", v)} />
                 <HSlider low="stakes low" high="stakes high" value={state.stakes} onChange={(v) => upd("stakes", v)} />
-                {state.safeSpace < 40 && state.stakes > 60 && <div className="text-[10px] font-bold text-bad bg-bad/10 border border-bad/30 rounded px-1.5 py-1">{L("⚠️ Tăcere probabilă", "⚠️ Silence likely")}</div>}
+                {state.safeSpace < 40 && state.stakes > 60 && <div className="text-xs font-bold text-bad bg-bad/10 border border-bad/30 rounded px-1.5 py-1">{L("⚠️ Tăcere probabilă", "⚠️ Silence likely")}</div>}
               </div>
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-2">
-                <div className="text-[10px] font-bold tracking-wide text-muted">{tr("HARMONY · PROGRESS")}</div>
+                <div className="text-xs font-bold tracking-wide text-muted">{tr("HARMONY · PROGRESS")}</div>
                 <HSlider low="harmony low" high="high" value={state.harmony} onChange={(v) => upd("harmony", v)} />
                 <HSlider low="progress low" high="high" value={state.progress} onChange={(v) => upd("progress", v)} />
               </div>
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 flex flex-col items-center justify-center gap-1">
-                <div className="text-[10px] font-bold tracking-wide text-muted">{tr("CLOCK")}</div>
-                <div className="font-mono text-xl font-black tracking-widest bg-black border border-good/30 text-good rounded px-3 py-1">{now}</div>
-                <div className="text-[10px] text-muted">{tr("Liquid")} {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min · {state.liquidTime < -10 ? L("în urmă", "behind") : state.liquidTime > 10 ? tr("buffer") : L("la timp", "on time")}</div>
-                <div className="text-[9px] text-muted text-center leading-tight">{L("Timpul anunțat vs real.", "Announced vs actual time.")}</div>
+                <div className="text-xs font-bold tracking-wide text-muted">{tr("CLOCK")}</div>
+                <div className="font-mono text-xl font-black tracking-widest bg-clock border border-good/30 text-clock-fg rounded px-3 py-1">{now}</div>
+                <div className="text-xs text-muted">{tr("Liquid")} {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min · {state.liquidTime < -10 ? L("în urmă", "behind") : state.liquidTime > 10 ? tr("buffer") : L("la timp", "on time")}</div>
+                <div className="text-xs text-muted text-center leading-tight">{L("Timpul anunțat vs real.", "Announced vs actual time.")}</div>
               </div>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-2">
-                <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{tr("ENGAGEMENT MAP")} <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
+                <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{tr("ENGAGEMENT MAP")} <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
                 <EngagementMap counts={state.engagement} onChange={(c) => upd("engagement", c)} />
               </div>
               <div className="bg-canvas rounded-lg border border-line-soft p-2.5 space-y-2">
-                <div className="text-[10px] font-bold tracking-wide text-muted flex items-center justify-between">{L("INTERVENȚIE", "INTERVENTION")} <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
+                <div className="text-xs font-bold tracking-wide text-muted flex items-center justify-between">{L("INTERVENȚIE", "INTERVENTION")} <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
                 <StrategyButtons assertiveness={state.assertiveness} cooperativeness={state.cooperativeness} onChange={(a, c) => { upd("assertiveness", a); upd("cooperativeness", c); }} />
               </div>
             </div>
@@ -870,9 +867,9 @@ export default function FacilitationMixer() {
             <span className="text-xs text-muted hidden sm:inline">{tr("— live")}</span>
             <button onClick={() => setShowCheck(!showCheck)} className="ml-auto text-xs font-bold px-3 py-1.5 rounded-lg bg-panel-2 border border-line hover:border-accent/50">{showCheck ? t.hide : t.checklistMethods}</button>
           </div>
-          <div className="lg:col-span-4 rounded-xl bg-panel-2 border border-line p-3 flex items-center gap-3">
-            <div className="text-[11px] leading-tight"><div className="font-bold tracking-wide">{t.methodsNow}</div><div className="text-muted">{methods.map((m) => m.name).join(" · ")}</div></div>
-            <div className="ml-auto text-[11px] px-2 py-1 rounded-full bg-accent text-on-accent font-black">{methods.length}</div>
+          <div className="lg:col-span-4 shadow-card rounded-xl bg-panel-2 border border-line p-3 flex items-center gap-3">
+            <div className="text-xs leading-tight"><div className="font-bold tracking-wide">{t.methodsNow}</div><div className="text-muted">{methods.map((m) => m.name).join(" · ")}</div></div>
+            <div className="ml-auto text-xs px-2 py-1 rounded-full bg-accent text-on-accent font-black">{methods.length}</div>
           </div>
         </div>
         {showCheck && (
@@ -881,20 +878,20 @@ export default function FacilitationMixer() {
               <div className="text-xs font-black tracking-[0.08em] text-accent">{t.fullDiagnostic} {isPro && "— PRO"}</div>
               {diagnostics.map((d, i) => (
                 <div key={i} className={`rounded-lg border p-3 text-sm ${d.type === "risk" ? "bg-tint-bad-2 border-bad/30" : d.type === "warn" ? "bg-tint-warn-2 border-warn/30" : d.type === "check" ? "bg-tint-info border-info/30" : "bg-tint-good border-good/20"}`}>
-                  <div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type === "risk" ? "bg-bad" : d.type === "warn" ? "bg-warn" : d.type === "check" ? "bg-info" : "bg-good"}`} />{d.title}<span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30 border border-white/10">{tr(d.type.toUpperCase())}</span></div>
+                  <div className="font-bold text-xs flex gap-2 items-center"><span className={`w-1.5 h-1.5 rounded-full ${d.type === "risk" ? "bg-bad" : d.type === "warn" ? "bg-warn" : d.type === "check" ? "bg-info" : "bg-good"}`} />{d.title}<span className="ml-auto text-xs px-1.5 py-0.5 rounded bg-chip-2 border border-chip-line">{tr(d.type.toUpperCase())}</span></div>
                   <div className="text-xs text-muted mt-1 leading-relaxed">{d.detail}</div>
                   {d.fix && <div className="text-xs mt-1.5 font-semibold text-accent-2">→ {d.fix}</div>}
                 </div>
               ))}
             </div>
             <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-xl bg-panel-2 border border-line p-4">
+              <div className="shadow-card rounded-xl bg-panel-2 border border-line p-4">
                 <div className="text-xs font-black tracking-[0.08em]">{t.roomChecklist}</div>
                 <ul className="mt-3 space-y-2">{checks.map((c, i) => <li key={i} className="flex gap-2 text-xs leading-relaxed"><input type="checkbox" className="mt-0.5 accent-accent" /><span className="text-fg-soft">{c}</span></li>)}</ul>
               </div>
-              <div className="rounded-xl bg-panel border border-line p-4">
+              <div className="shadow-card rounded-xl bg-panel border border-line p-4">
                 <div className="text-xs font-black tracking-[0.08em]">{t.matchingMethods}</div>
-                <div className="mt-3 grid gap-2">{methods.map((m) => <div key={m.name} className="rounded-lg bg-canvas border border-line-soft p-2.5"><div className="text-xs font-bold">{m.name}</div><div className="text-[11px] text-muted">{m.why} · <span className="text-accent-2">{m.when}</span></div></div>)}</div>
+                <div className="mt-3 grid gap-2">{methods.map((m) => <div key={m.name} className="rounded-lg bg-canvas border border-line-soft p-2.5"><div className="text-xs font-bold">{m.name}</div><div className="text-xs text-muted">{m.why} · <span className="text-accent-2">{m.when}</span></div></div>)}</div>
               </div>
             </div>
           </div>
@@ -906,17 +903,17 @@ export default function FacilitationMixer() {
         <div className={isPro ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4 items-start" : "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start"}>
           {/* COL 1 — ACTEUR */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("01 — ACTEUR")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("01 — ACTEUR")}</div>
             <Module title="Relative Status" infoKey="Relative Status" onInfo={setInfoKey}>
               <HSlider low="LOW" high="HIGH" value={state.relativeStatus} onChange={(v) => upd("relativeStatus", v)} />
-              <div className="text-[11px] text-muted bg-canvas rounded-lg p-2 border border-line-soft"><b className="text-fg">{tr(state.relativeStatus < 35 ? "LOW" : state.relativeStatus > 65 ? "HIGH" : "MID")}</b> — {state.relativeStatus < 35 ? L("Aproape, cald", "Close, warm") : state.relativeStatus > 65 ? L("Autoritate, ții sala", "Authority, you hold the room") : L("Echilibrat", "Balanced")}</div>
+              <div className="text-xs text-muted bg-canvas rounded-lg p-2 border border-line-soft"><b className="text-fg">{tr(state.relativeStatus < 35 ? "LOW" : state.relativeStatus > 65 ? "HIGH" : "MID")}</b> — {state.relativeStatus < 35 ? L("Aproape, cald", "Close, warm") : state.relativeStatus > 65 ? L("Autoritate, ții sala", "Authority, you hold the room") : L("Echilibrat", "Balanced")}</div>
             </Module>
             <Module title="Charisma Model" infoKey="Charisma Model" onInfo={setInfoKey}>
               <div className="grid grid-cols-2 gap-3">
-                <div><div className="text-[10px] font-bold text-muted">{tr("CAT")}</div><HSlider low="low" high="hi" value={state.charismaCat} onChange={(v) => upd("charismaCat", v)} /></div>
-                <div><div className="text-[10px] font-bold text-muted">{tr("DOG")}</div><HSlider low="low" high="hi" value={state.charismaDog} onChange={(v) => upd("charismaDog", v)} /></div>
+                <div><div className="text-xs font-bold text-muted">{tr("CAT")}</div><HSlider low="low" high="hi" value={state.charismaCat} onChange={(v) => upd("charismaCat", v)} /></div>
+                <div><div className="text-xs font-bold text-muted">{tr("DOG")}</div><HSlider low="low" high="hi" value={state.charismaDog} onChange={(v) => upd("charismaDog", v)} /></div>
               </div>
-              <div className={`text-[11px] px-2 py-1 rounded-full border font-bold text-center ${state.charismaCat > 55 && state.charismaDog > 55 ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{state.charismaCat > 55 && state.charismaDog > 55 ? tr("CHARISMA ✓") : L("Calibrează", "Calibrate")}</div>
+              <div className={`text-xs px-2 py-1 rounded-full border font-bold text-center ${state.charismaCat > 55 && state.charismaDog > 55 ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{state.charismaCat > 55 && state.charismaDog > 55 ? tr("CHARISMA ✓") : L("Calibrează", "Calibrate")}</div>
             </Module>
             {isPro && (
               <Module title="Intervention Strategies" pro accent infoKey="Intervention Strategies" onInfo={setInfoKey}>
@@ -938,13 +935,13 @@ export default function FacilitationMixer() {
 
           {/* COL 2 — STAGE PHYSICAL */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("02 — STAGE : PHYSICAL")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("02 — STAGE : PHYSICAL")}</div>
             <Module title={isPro ? "Workspace (PRO)" : "Workspace"} infoKey="Workspace" onInfo={setInfoKey}>
               {isPro ? (
                 <div className="space-y-2">
-                  <div><div className="text-[10px] font-bold text-muted">{tr("Participants' space")}</div><ButtonGroup value={state.workspaceParticipants} onChange={(v) => upd("workspaceParticipants", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "online", label: "DIGITAL" }]} /></div>
-                  <div><div className="text-[10px] font-bold text-muted">{tr("Facilitator's location")}</div><ButtonGroup value={state.workspaceFacilitator} onChange={(v) => upd("workspaceFacilitator", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "online", label: "DIGITAL" }]} /></div>
-                  <div><div className="text-[10px] font-bold text-muted">{tr("Tools")}</div><ButtonGroup value={state.toolsMode} onChange={(v) => upd("toolsMode", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "MIXED" }, { v: "online", label: "DIGITAL" }]} /></div>
+                  <div><div className="text-xs font-bold text-muted">{tr("Participants' space")}</div><ButtonGroup value={state.workspaceParticipants} onChange={(v) => upd("workspaceParticipants", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "online", label: "DIGITAL" }]} /></div>
+                  <div><div className="text-xs font-bold text-muted">{tr("Facilitator's location")}</div><ButtonGroup value={state.workspaceFacilitator} onChange={(v) => upd("workspaceFacilitator", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "HYBRID" }, { v: "online", label: "DIGITAL" }]} /></div>
+                  <div><div className="text-xs font-bold text-muted">{tr("Tools")}</div><ButtonGroup value={state.toolsMode} onChange={(v) => upd("toolsMode", v as Workspace)} options={[{ v: "offline", label: "PHYSICAL" }, { v: "mixed", label: "MIXED" }, { v: "online", label: "DIGITAL" }]} /></div>
                 </div>
               ) : (
                 <><ButtonGroup value={state.workspace} onChange={(v) => upd("workspace", v as Workspace)} options={[{ v: "online", label: "ONLINE" }, { v: "mixed", label: "MIXED" }, { v: "offline", label: "OFFLINE" }]} />
@@ -962,8 +959,8 @@ export default function FacilitationMixer() {
                 <HSlider label="Technical restrictions" low="low" high="high" value={state.technicalRestrictions} onChange={(v) => upd("technicalRestrictions", v)} />
                 <HSlider label="Collaboration" low="SYNC" high="ASYNC" value={state.collaborationSyncAsync} onChange={(v) => upd("collaborationSyncAsync", v)} />
                 <div className="flex gap-2 pt-1">
-                  <button onClick={() => upd("camerasOn", !state.camerasOn)} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.camerasOn ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{tr(state.camerasOn ? "● Cameras ON" : "○ Cameras OFF")}</button>
-                  <button onClick={() => upd("micsOn", !state.micsOn)} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.micsOn ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{tr(state.micsOn ? "● Mics ON" : "○ Mics OFF")}</button>
+                  <button onClick={() => upd("camerasOn", !state.camerasOn)} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.camerasOn ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{tr(state.camerasOn ? "● Cameras ON" : "○ Cameras OFF")}</button>
+                  <button onClick={() => upd("micsOn", !state.micsOn)} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.micsOn ? "bg-good text-on-good border-good" : "bg-canvas text-muted border-line"}`}>{tr(state.micsOn ? "● Mics ON" : "○ Mics OFF")}</button>
                 </div>
               </Module>
             )}
@@ -971,7 +968,7 @@ export default function FacilitationMixer() {
 
           {/* COL 3 — STAGE TOOLS */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("03 — STAGE : TOOLS")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("03 — STAGE : TOOLS")}</div>
             <Module title={isPro ? "Tools & Templates PRO" : "Tools"} pro={isPro} infoKey="Tools & Templates" onInfo={setInfoKey}>
               {isPro ? (
                 <div className="space-y-2">
@@ -983,26 +980,26 @@ export default function FacilitationMixer() {
                 </div>
               ) : (
                 <><HSlider label="PEN THICKNESS" low="THIN" high="THICK" value={state.penThickness} onChange={(v) => upd("penThickness", v)} />
-                <div className="flex gap-1.5 pt-2"><button onClick={() => upd("music", "relax")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "relax" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("RELAX")}</button><button onClick={() => upd("music", "uplift")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "uplift" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("UPLIFT")}</button><button onClick={() => upd("music", "motivate")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "motivate" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("MOTIVATE")}</button></div>
+                <div className="flex gap-1.5 pt-2"><button onClick={() => upd("music", "relax")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "relax" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("RELAX")}</button><button onClick={() => upd("music", "uplift")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "uplift" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("UPLIFT")}</button><button onClick={() => upd("music", "motivate")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "motivate" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("MOTIVATE")}</button></div>
                 <HSlider low="unfamiliar" high="familiar" value={state.musicFamiliar} onChange={(v) => upd("musicFamiliar", v)} /><HSlider low="vol low" high="vol high" value={state.volume} onChange={(v) => upd("volume", v)} /></>
               )}
             </Module>
-            {isPro && <Module title="Music" pro infoKey="Music" onInfo={setInfoKey}><div className="flex gap-1.5"><button onClick={() => upd("music", "relax")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "relax" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("RELAX")}</button><button onClick={() => upd("music", "uplift")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "uplift" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("UPLIFT")}</button><button onClick={() => upd("music", "motivate")} className={`flex-1 py-1.5 rounded text-[11px] font-bold border ${state.music === "motivate" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("MOTIVATE")}</button></div><HSlider low="FAMILIAR" high="UNFAMILIAR" value={state.musicFamiliar} onChange={(v) => upd("musicFamiliar", v)} /><HSlider low="vol low" high="vol high" value={state.volume} onChange={(v) => upd("volume", v)} /></Module>}
+            {isPro && <Module title="Music" pro infoKey="Music" onInfo={setInfoKey}><div className="flex gap-1.5"><button onClick={() => upd("music", "relax")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "relax" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("RELAX")}</button><button onClick={() => upd("music", "uplift")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "uplift" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("UPLIFT")}</button><button onClick={() => upd("music", "motivate")} className={`flex-1 py-1.5 rounded text-xs font-bold border ${state.music === "motivate" ? "bg-accent text-on-accent border-accent" : "bg-canvas text-muted border-line"}`}>{tr("MOTIVATE")}</button></div><HSlider low="FAMILIAR" high="UNFAMILIAR" value={state.musicFamiliar} onChange={(v) => upd("musicFamiliar", v)} /><HSlider low="vol low" high="vol high" value={state.volume} onChange={(v) => upd("volume", v)} /></Module>}
             <Module title="PARC Model" infoKey="PARC Model" onInfo={setInfoKey}>
               <ButtonGroup value={state.parc} onChange={(v) => upd("parc", v as Parc)} options={[{ v: "plan", label: "P — PLAN" }, { v: "act", label: "A — ACT" }, { v: "reflect", label: "R — REFLECT" }, { v: "connect", label: "C — CONNECT" }]} />
             </Module>
             <Module title="Motivation Focus" infoKey="Motivation Focus" onInfo={setInfoKey}>
               <ButtonGroup value={state.motivation} onChange={(v) => upd("motivation", v as Motivation)} options={[{ v: "lizard", label: "🦎 LIZARD" }, { v: "monkey", label: "🐒 MONKEY" }, { v: "me", label: "🧑 ME" }]} />
-              <div className="text-[11px] text-muted">{state.motivation === "lizard" ? L("Siguranță", "Safety") : state.motivation === "monkey" ? L("Apartenență", "Belonging") : L("Sens", "Meaning")}</div>
+              <div className="text-xs text-muted">{state.motivation === "lizard" ? L("Siguranță", "Safety") : state.motivation === "monkey" ? L("Apartenență", "Belonging") : L("Sens", "Meaning")}</div>
             </Module>
           </div>
 
           {/* COL 4 — SCRIPT CORE */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("04 — SCRIPT : CORE")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("04 — SCRIPT : CORE")}</div>
             <Module title="Work Dynamics" infoKey="Work Dynamics" onInfo={setInfoKey}>
-              <div className="text-[10px] font-bold text-muted">{tr("GROUP SIZE")}</div><ButtonGroup value={state.groupSize} onChange={(v) => upd("groupSize", v as GroupSize)} options={[{ v: "solo", label: "1" }, { v: "pair", label: "2" }, { v: "small", label: "5-8" }, { v: "large", label: "9+" }]} />
-              <div className="text-[10px] font-bold text-muted pt-1">{tr("ENERGY")}</div><ButtonGroup value={state.energy} onChange={(v) => upd("energy", v as Energy)} options={[{ v: "low", label: "LOW" }, { v: "mid", label: "MID" }, { v: "high", label: "HIGH" }]} />
+              <div className="text-xs font-bold text-muted">{tr("GROUP SIZE")}</div><ButtonGroup value={state.groupSize} onChange={(v) => upd("groupSize", v as GroupSize)} options={[{ v: "solo", label: "1" }, { v: "pair", label: "2" }, { v: "small", label: "5-8" }, { v: "large", label: "9+" }]} />
+              <div className="text-xs font-bold text-muted pt-1">{tr("ENERGY")}</div><ButtonGroup value={state.energy} onChange={(v) => upd("energy", v as Energy)} options={[{ v: "low", label: "LOW" }, { v: "mid", label: "MID" }, { v: "high", label: "HIGH" }]} />
             </Module>
             <Module title="Ways of Working" infoKey="Ways of Working" onInfo={setInfoKey}>
               <HSlider low="SLOW & SAFE" high="FAST & FAR" value={state.waysSpeed === "slow" ? 20 : 80} onChange={(v) => upd("waysSpeed", v < 50 ? "slow" : "fast")} />
@@ -1017,16 +1014,16 @@ export default function FacilitationMixer() {
             </Module>
             <Module title="Group Mix" infoKey="Group Mix" onInfo={setInfoKey}>
               <HSlider low="HOMOGENOUS" high="HETEROGENOUS" value={state.groupMix} onChange={(v) => upd("groupMix", v)} />
-              <div className="flex justify-between text-[10px]"><span className={state.groupMix < 40 ? "text-accent-2 font-bold" : "text-muted"}>{tr("SAFE / SLOW")}</span><span className={state.groupMix > 60 ? "text-accent-2 font-bold" : "text-muted"}>{tr("FAR / FAST")}</span></div>
+              <div className="flex justify-between text-xs"><span className={state.groupMix < 40 ? "text-accent-2 font-bold" : "text-muted"}>{tr("SAFE / SLOW")}</span><span className={state.groupMix > 60 ? "text-accent-2 font-bold" : "text-muted"}>{tr("FAR / FAST")}</span></div>
             </Module>
           </div>
 
           {/* COL 5 — SCRIPT ACTIVITY */}
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("05 — SCRIPT : FLOW")}</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">{tr("05 — SCRIPT : FLOW")}</div>
             <Module title="Freedom within Structure" accent={isPro} pro={isPro} infoKey="Freedom within Structure" onInfo={setInfoKey}>
               <HSlider low="FREEDOM" high="CONTROL" value={state.freedomControl} onChange={(v) => upd("freedomControl", v)} />
-              {isPro && <div className="text-[10px] leading-relaxed bg-canvas rounded-lg p-2 border border-line-soft text-muted space-y-0.5"><div className="flex justify-between"><span>{tr("Explore")}</span><span>{tr("Optimise")}</span></div><div className="text-[9px] opacity-70">{tr("Not take myself too seriously ↔ Be smart · Build on ideas ↔ Follow rules · See what happens ↔ Predict future")}</div></div>}
+              {isPro && <div className="text-xs leading-relaxed bg-canvas rounded-lg p-2 border border-line-soft text-muted space-y-0.5"><div className="flex justify-between"><span>{tr("Explore")}</span><span>{tr("Optimise")}</span></div><div className="text-xs opacity-70">{tr("Not take myself too seriously ↔ Be smart · Build on ideas ↔ Follow rules · See what happens ↔ Predict future")}</div></div>}
             </Module>
             <Module title="Activity Goal" accent infoKey="Activity Goal" onInfo={setInfoKey}><ButtonGroup value={state.activityGoal} onChange={(v) => upd("activityGoal", v as ActivityGoal)} options={[{ v: "divergent", label: "DIVERGENT" }, { v: "groan", label: "GROAN" }, { v: "convergent", label: "CONVERGENT" }]} /></Module>
             <Module title="Facilitation Cycle" pro={isPro} infoKey="Facilitation Cycle" onInfo={setInfoKey}>
@@ -1041,25 +1038,25 @@ export default function FacilitationMixer() {
             </Module>
             {!isPro && (
               <div className="rounded-xl border border-dashed border-accent/30 bg-tint-pro p-4 space-y-2">
-                <div className="text-xs font-black text-fg">{t.proTeaserTitle} <span className="text-[8px] px-1 py-0.5 rounded bg-accent text-on-accent font-black tracking-wider">PRO</span></div>
+                <div className="text-xs font-black text-fg">{t.proTeaserTitle} <span className="text-xs px-1 py-0.5 rounded bg-accent text-on-accent font-black tracking-wider">PRO</span></div>
                 <div className="text-xs text-muted leading-relaxed">{t.proTeaserText}</div>
                 <button onClick={() => setIsPro(true)} className="px-3 py-1.5 rounded-lg bg-accent text-on-accent text-xs font-black">{t.proTeaserCta}</button>
               </div>
             )}
-            {isPro && <Module title="Activity Mode" pro infoKey="Activity Mode" onInfo={setInfoKey}><div className="text-[11px] text-muted">{L("Triunghi: Verbal · Kinestezic · Grafic", "Triangle: Verbal · Kinesthetic · Graphic")}</div><div className="flex gap-1"><span className="flex-1 text-center py-2 rounded bg-canvas border border-line text-[10px]">{tr("TALKING")}<br/>{tr("READING")}</span><span className="flex-1 text-center py-2 rounded bg-canvas border border-line text-[10px]">{tr("MOVING")}<br/>{tr("DOING")}</span><span className="flex-1 text-center py-2 rounded bg-accent/20 border border-accent/40 text-[10px]">{tr("DRAWING")}<br/>{tr("IMAGES")}</span></div></Module>}
+            {isPro && <Module title="Activity Mode" pro infoKey="Activity Mode" onInfo={setInfoKey}><div className="text-xs text-muted">{L("Triunghi: Verbal · Kinestezic · Grafic", "Triangle: Verbal · Kinesthetic · Graphic")}</div><div className="flex gap-1"><span className="flex-1 text-center py-2 rounded bg-canvas border border-line text-xs">{tr("TALKING")}<br/>{tr("READING")}</span><span className="flex-1 text-center py-2 rounded bg-canvas border border-line text-xs">{tr("MOVING")}<br/>{tr("DOING")}</span><span className="flex-1 text-center py-2 rounded bg-accent/20 border border-accent/40 text-xs">{tr("DRAWING")}<br/>{tr("IMAGES")}</span></div></Module>}
           </div>
 
           {/* COL 6 — CONTRACT (PRO only) */}
           {isPro && (
           <div className="space-y-3">
-            <div className="text-[11px] font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">06 — CONTRACT</div>
+            <div className="text-xs font-black tracking-[0.14em] text-accent border-b border-line-soft pb-2">06 — CONTRACT</div>
                 <Module title="Maturity Model" pro infoKey="Maturity Model" onInfo={setInfoKey}>
                   <HSlider label="Session maturity" low="Culture / Strategy" high="Moment / Activity" value={state.maturityLevel} onChange={(v) => upd("maturityLevel", v)} />
-                  <div className="text-[10px] text-muted text-center">{state.maturityLevel < 30 ? L("Cultură — schimbare sistemică", "Culture — systemic change") : state.maturityLevel < 60 ? tr("Project / Workshop") : L("Activitate / Moment — intervenție punctuală", "Activity / Moment — one-off intervention")}</div>
+                  <div className="text-xs text-muted text-center">{state.maturityLevel < 30 ? L("Cultură — schimbare sistemică", "Culture — systemic change") : state.maturityLevel < 60 ? tr("Project / Workshop") : L("Activitate / Moment — intervenție punctuală", "Activity / Moment — one-off intervention")}</div>
                 </Module>
                 <Module title="Intention" pro infoKey="Intention" onInfo={setInfoKey}><HSlider low="Focus on WORK" high="Focus on PEOPLE" value={state.intentionWorkPeople} onChange={(v) => upd("intentionWorkPeople", v)} /></Module>
                 <Module title="Responsibility / Contract" pro accent infoKey="Responsibility / Contract" onInfo={setInfoKey}>
-                  <div className="flex items-center gap-2 mb-1"><span className="text-[10px] text-muted">{tr("Sponsor influence")}</span><div className="flex-1"><HSlider low="low" high="high" value={state.sponsorInfluence} onChange={(v) => upd("sponsorInfluence", v)} /></div></div>
+                  <div className="mb-1.5"><HSlider label="Sponsor influence" low="low" high="high" value={state.sponsorInfluence} onChange={(v) => upd("sponsorInfluence", v)} /></div>
                   <div className="space-y-1.5">
                     <HSlider label="Goal setting" low="participant" high="facilitator" value={state.responsibilityGoal} onChange={(v) => upd("responsibilityGoal", v)} />
                     <HSlider label="Time & agenda" low="participant" high="facilitator" value={state.responsibilityTime} onChange={(v) => upd("responsibilityTime", v)} />
@@ -1074,7 +1071,7 @@ export default function FacilitationMixer() {
                   <HSlider label="Neurodiversity" low="low" high="high" value={state.inclusionNeuro} onChange={(v) => upd("inclusionNeuro", v)} />
                   <HSlider label="Social" low="low" high="high" value={state.inclusionSocial} onChange={(v) => upd("inclusionSocial", v)} />
                   <HSlider label="Anonymity" low="-" high="+" value={state.anonymity} onChange={(v) => upd("anonymity", v)} />
-                  {state.anonymity > 60 && <div className="text-[11px] bg-good/10 border border-good/20 rounded px-2 py-1 text-good">{L("Anonimitate mare → pregătește instrumente anonime", "High anonymity → prepare anonymous tools")}</div>}
+                  {state.anonymity > 60 && <div className="text-xs bg-good/10 border border-good/20 rounded px-2 py-1 text-good">{L("Anonimitate mare → pregătește instrumente anonime", "High anonymity → prepare anonymous tools")}</div>}
                 </Module>
           </div>
           )}
@@ -1085,7 +1082,7 @@ export default function FacilitationMixer() {
         <div className="max-w-[1680px] mx-auto px-4 flex flex-wrap gap-3 items-center justify-between text-xs text-muted">
           <div>Facilitation Mixer {isPro ? "PRO 3.1" : "2.0"} · <a href="https://www.cocreationschool.com/facilitool" target="_blank" rel="noopener noreferrer" className="hover:text-fg-soft underline decoration-dotted" title="Facilitool — Co-Creation School · CC BY 4.0">{t.credits}</a></div>
           <SchoolFooter campaign="footer" />
-          <div className="hidden md:flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg bg-accent text-on-accent font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-panel-2 border border-line font-semibold">{t.save}</button></div>
+          <div className="hidden md:flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg border border-cta-line bg-cta text-on-cta font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-panel-2 border border-line font-semibold">{t.save}</button></div>
         </div>
       </footer>
     </div>

@@ -15,120 +15,87 @@
   --orange: #ffa742;
 }
 
-/* ── Theme "scoala" (default) — Consola Școlii ───────────── */
-:root,
-:root[data-theme="scoala"] {
-  --bg: var(--wall-deep);
-  --panel: #22137a;
-  --panel-2: var(--wall);
-  --border: rgb(255 255 255 / 0.14);
-  --border-soft: rgb(255 255 255 / 0.09);
-  --border-hover: rgb(255 255 255 / 0.32);
-  --accent: var(--yellow);
-  --accent-hover: #fff07a;
-  --accent-2: var(--yellow);
-  --accent-ink: var(--ink);
-  --text: #f1eeff;
-  --text-soft: #d9d3f7;
-  --muted: #c9c2f2;
-  --faint: #a69fe0;
-  --placeholder: #8e86d1;
+/* ── Theme "light" (default) — Școala de Facilitare on paper ── */
+:root {
+  --bg: var(--paper);
+  --panel: #ffffff;
+  --panel-2: #f1efe8;
+  --border: #dcd9ce;
+  --border-soft: #e8e5da;
+  --border-hover: #b5b2a6;
+  --header-line: rgb(19 20 51 / 0.18);
+  --accent: var(--wall);
+  --accent-hover: #3a28a8;
+  --accent-2: var(--wall);
+  --accent-ink: #ffffff;
+  --text: var(--ink);
+  --text-soft: #2a2c47;
+  --muted: #4a4d66;
+  --faint: #5c5f78;
+  --placeholder: #6a6d84;
   --live: var(--hot);
-  --good: var(--mint);
-  --warn: var(--orange);
-  --bad: var(--hot);
-  --bad-soft: #ffb3b7;
-  --info: var(--blue);
-  --on-good: var(--ink);
+  --good: #0b7a4b;
+  --warn: #a65300;
+  --bad: #c4122f;
+  --bad-soft: #9b1226;
+  --info: #0a5f94;
+  --on-good: #ffffff;
   --strat-a: var(--yellow);
   --strat-b: var(--yellow);
   --strat-c: var(--yellow);
   --on-strat-a: var(--ink);
   --on-strat-b: var(--ink);
   --on-strat-c: var(--ink);
-  --q-ar: var(--orange);
-  --q-as: var(--mint);
-  --q-wr: var(--pink);
-  --q-ws: var(--blue);
-  --mm: var(--blue);
-  --mm-2: #b3e5ff;
-  --mm-hover: #98dcff;
-  --mm-ink: var(--ink);
-  --tint-warn: color-mix(in srgb, var(--orange) 10%, var(--panel));
-  --tint-warn-2: color-mix(in srgb, var(--orange) 16%, var(--panel));
-  --tint-bad: color-mix(in srgb, var(--hot) 12%, var(--panel));
-  --tint-bad-2: color-mix(in srgb, var(--hot) 18%, var(--panel));
-  --tint-good: color-mix(in srgb, var(--mint) 9%, var(--panel));
-  --tint-info: color-mix(in srgb, var(--blue) 12%, var(--panel));
-  --tint-pro: color-mix(in srgb, var(--yellow) 7%, var(--panel));
-  --tint-mm: var(--panel);
-  --tint-mm2: color-mix(in srgb, var(--blue) 8%, var(--panel));
-  --monitor-from: var(--panel);
-  --glow: rgb(255 230 72 / 0.3);
-  --glow-2: rgb(255 230 72 / 0.55);
-  --glow-mm: rgb(116 209 255 / 0.35);
-  --scroll-track: var(--wall-deep);
-  --scroll-thumb: rgb(255 255 255 / 0.2);
-  --scroll-thumb-hover: rgb(255 255 255 / 0.32);
+  --strat-a-line: var(--ink);
+  --strat-b-line: var(--ink);
+  --strat-c-line: var(--ink);
+  --q-ar: #a65300;
+  --q-as: #0b7a4b;
+  --q-wr: #b0245f;
+  --q-ws: #0a5f94;
+  --q-ar-bg: #fff1df;
+  --q-as-bg: #e3fbef;
+  --q-wr-bg: #ffe6f1;
+  --q-ws-bg: #e3f4ff;
+  --q-ar-bg-off: color-mix(in srgb, #fff1df 55%, #ffffff);
+  --q-as-bg-off: color-mix(in srgb, #e3fbef 55%, #ffffff);
+  --q-wr-bg-off: color-mix(in srgb, #ffe6f1 55%, #ffffff);
+  --q-ws-bg-off: color-mix(in srgb, #e3f4ff 55%, #ffffff);
+  --mm: #0a5f94;
+  --mm-2: #2e8bc4;
+  --mm-hover: #084d78;
+  --mm-ink: #ffffff;
+  --tint-warn: #fff4e5;
+  --tint-warn-2: #ffe9cc;
+  --tint-bad: #ffecee;
+  --tint-bad-2: #ffdde0;
+  --tint-good: #e8f8f0;
+  --tint-info: #e6f3fc;
+  --tint-pro: #f1effb;
+  --tint-mm: #ffffff;
+  --tint-mm2: #eaf4fb;
+  --monitor-from: #efedfa;
+  --glow: rgb(42 26 137 / 0.14);
+  --glow-2: rgb(42 26 137 / 0.35);
+  --glow-mm: rgb(10 95 148 / 0.2);
+  --scroll-track: var(--paper);
+  --scroll-thumb: #cfcbbe;
+  --scroll-thumb-hover: #b5b2a6;
+  --card-shadow: 0 1px 2px rgb(19 20 51 / 0.06), 0 4px 14px rgb(19 20 51 / 0.06);
+  --cta-bg: var(--yellow);
+  --cta-ink: var(--ink);
+  --cta-line: var(--ink);
+  --cta-hover: #ffee80;
+  --sel: var(--wall);
+  --on-sel: #ffffff;
+  --chip-bg: #f1efe8;
+  --chip-bg-2: #f1efe8;
+  --chip-line: #dcd9ce;
+  --clock-bg: var(--ink);
+  --clock-fg: var(--mint);
+  --clock-fg-mm: var(--mint);
   --font-body: var(--font-bricolage), system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
-}
-
-/* ── Theme "classic" — the previous dark/orange look ─────── */
-:root[data-theme="classic"] {
-  --bg: #0f1115;
-  --panel: #1a1d24;
-  --panel-2: #232731;
-  --border: #2e3440;
-  --border-soft: #1e222b;
-  --border-hover: #3a4152;
-  --accent: #ff8c2a;
-  --accent-hover: #ff9a3d;
-  --accent-2: #ffd166;
-  --accent-ink: #111;
-  --text: #e8eaf0;
-  --text-soft: #cbd5e1;
-  --muted: #8b92a8;
-  --faint: #6b7280;
-  --placeholder: #4b5563;
-  --live: #ef4444;
-  --good: #22c55e;
-  --warn: #f59e0b;
-  --bad: #ef4444;
-  --bad-soft: #fca5a5;
-  --info: #3b82f6;
-  --on-good: #fff;
-  --strat-a: #22c55e;
-  --strat-b: #ef4444;
-  --strat-c: #ffd166;
-  --on-strat-a: #fff;
-  --on-strat-b: #fff;
-  --on-strat-c: #111;
-  --q-ar: #f59e0b;
-  --q-as: #22c55e;
-  --q-wr: #ef4444;
-  --q-ws: #3b82f6;
-  --mm: #0ea5e9;
-  --mm-2: #22d3ee;
-  --mm-hover: #0284c7;
-  --mm-ink: #fff;
-  --tint-warn: #1a160f;
-  --tint-warn-2: #2a1f0f;
-  --tint-bad: #1a1212;
-  --tint-bad-2: #2a1212;
-  --tint-good: #0f1a14;
-  --tint-info: #121a2a;
-  --tint-pro: #1c1a16;
-  --tint-mm: #0c1a22;
-  --tint-mm2: #0f1a1e;
-  --monitor-from: #1a160f;
-  --glow: rgb(255 140 42 / 0.4);
-  --glow-2: rgb(255 209 102 / 0.6);
-  --glow-mm: rgb(14 165 233 / 0.35);
-  --scroll-track: #0f1115;
-  --scroll-thumb: #2e3440;
-  --scroll-thumb-hover: #3a4152;
-  --font-body: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  color-scheme: light;
 }
 
 /* Tailwind utilities backed by the vars above (bg-panel, text-muted, border-line…) */
@@ -175,6 +142,23 @@
   --color-tint-mm: var(--tint-mm);
   --color-tint-mm2: var(--tint-mm2);
   --color-monitor-from: var(--monitor-from);
+  --color-header-line: var(--header-line);
+  --color-strat-a-line: var(--strat-a-line);
+  --color-strat-b-line: var(--strat-b-line);
+  --color-strat-c-line: var(--strat-c-line);
+  --color-cta: var(--cta-bg);
+  --color-on-cta: var(--cta-ink);
+  --color-cta-line: var(--cta-line);
+  --color-cta-hover: var(--cta-hover);
+  --color-sel: var(--sel);
+  --color-on-sel: var(--on-sel);
+  --color-chip: var(--chip-bg);
+  --color-chip-2: var(--chip-bg-2);
+  --color-chip-line: var(--chip-line);
+  --color-clock: var(--clock-bg);
+  --color-clock-fg: var(--clock-fg);
+  --color-clock-fg-mm: var(--clock-fg-mm);
+  --shadow-card: var(--card-shadow);
 }
 
 body {
@@ -209,4 +193,3 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 
 /* "live" indicator: hot red, only for live/alert */
 .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 28%, transparent); display: inline-block; flex-shrink: 0; }
-:root[data-theme="classic"] .live-dot { display: none; }
