@@ -320,7 +320,7 @@ const INFO_DATA: Record<string, { title: string; what: string; why: string; how:
   "Listening": { title: "Ascultarea — niveluri", what: "Interioară = îți asculți propria voce (planul). Concentrată = asculți o persoană. Globală = asculți sistemul (energia, dinamica).", why: "Facilitatorii rămân blocați în ascultarea interioară (urmăresc agenda) și pierd ce se întâmplă în cameră.", how: "Începe cu interioară (pregătire), apoi concentrată (unu la unu), apoi globală (citești sala). În MONITOR, sliderul FOCUS îți arată unde ești.", tip: "Când simți că forțezi agenda, ești în ascultare interioară. Treci pe globală: ce nu se spune?" },
   "Asking Questions": { title: "Întrebările", what: "Închise = claritate, răspuns scurt. Deschise = explorare. Provocatoare = declanșează o revelație, schimbă perspectiva.", why: "Tipul întrebării determină tipul gândirii. Divergență cu întrebări închise = eșec.", how: "Divergent → provocatoare ('Ce ar fi dacă am dărâma tot și am lua-o de la zero?'). Convergent → închise ('Sunteți de acord cu X?').", tip: "Întrebarea provocatoare are tensiune productivă: nu e confortabilă, dar deschide." },
   "Task Instruction": { title: "Instrucțiunea sarcinii — vagă sau precisă", what: "Vagă = invită la interpretare și creativitate. Precisă = invită la conformare și execuție.", why: "Instrucțiuni vagi la un grup mare = haos (fiecare înțelege altceva). Instrucțiuni precise la un grup creativ = omoară ideile.", how: "Divergență + grup mic → vagă ('Explorați cum vreți'). Convergență + grup mare → precisă ('În 7 min, scrieți 3 idei pe un post-it galben').", tip: "Test: poți repeta instrucțiunea identic după 10 secunde? Dacă nu, e vagă." },
-  "Workspace": { title: "Spațiul de lucru — unde sunteți", what: "Fizic / Hibrid / Digital — separat pentru participanți, facilitator și instrumente (PRO).", why: "Hibridul e noua normalitate. Dacă participanții sunt în sală, dar tu ești online, dinamica se schimbă radical.", how: "În varianta Clasic alegi unul. În PRO setezi separat. Dacă oricare e hibrid → parcurge verificarea tehnică și secțiunea Spațiul online.", tip: "Regula de aur în hibrid: dacă unul e la distanță, toți sunt la distanță (fiecare pe laptopul lui)." },
+  "Workspace": { title: "Spațiul de lucru — unde sunteți", what: "Fizic / Hibrid / Digital — separat pentru participanți, facilitator și instrumente (PRO).", why: "Hibridul e noua normalitate. Dacă participanții sunt în sală, dar tu ești online, dinamica se schimbă radical.", how: "În modul Rapid alegi unul. În PRO setezi separat. Dacă oricare e hibrid → parcurge verificarea tehnică și secțiunea Spațiul online.", tip: "Regula de aur în hibrid: dacă unul e la distanță, toți sunt la distanță (fiecare pe laptopul lui)." },
   "Physical Room Dynamics": { title: "Dinamica sălii", what: "8 parametri ai spațiului fizic: intimitate, tavan, așezare, mobilitate, mobilier, lumină, temperatură, aer + perete liber și neobișnuit (PRO).", why: "Spațiul e al treilea facilitator. O sală rigidă cu tavan jos și lumină artificială obosește grupul înainte să începi.", how: "Intimitate mare → subiecte sensibile. Lumină naturală → energie. Mobilitate mare → mută mesele în cerc. Spațiu neobișnuit → creativitate, dar poate inhiba.", tip: "Cu 30 de minute înainte: verifică temperatura, aerisirea și intimitatea. Acestea trei strică cel mai des un workshop." },
   "Online Space": { title: "Spațiul online (PRO)", what: "Competențe digitale, restricții tehnice, sincron sau asincron, camere și microfoane.", why: "Un grup cu competențe digitale scăzute + instrumente complexe = excluziune. Restricții mari + sincron = blocaj.", how: "Competențe scăzute → simplifică instrumentul sau fă un tutorial de 2 min. Sincron = toți în direct. Asincron = board pregătit, fiecare lucrează când poate.", tip: "Hibrid reușit: 70% pregătire asincronă + 30% decizie sincron." },
   "Tools & Templates": { title: "Instrumente și șabloane (PRO)", what: "Aspect, specific sau generic, accesibilitate, marker, mărimea hârtiei.", why: "Un șablon prea finisat inhibă (oamenii nu vor să strice ceva frumos). Unul prea brut pare neprofesionist.", how: "Divergență → brut, generic, hârtie mare. Convergență → finisat, specific, hârtie mică. Accesibilitatea mereu peste 60.", tip: "Markerul gros (NOI) se vede de la 3 m și invită la contribuție colectivă. Cel subțire (EU) e pentru detaliu individual." },
@@ -699,7 +699,7 @@ export default function FacilitationMixer() {
     const html = buildPdfHtml({
       lang, title: esc(title), product: "Facilitation Mixer",
       kicker: L("designul sesiunii tale", "your session design"),
-      meta: `${isPro ? "PRO 3.1" : "2.0"} · ${L("Generat", "Generated")} ${new Date().toLocaleString(locale)} · ${L("Ghid practic personalizat inclus", "Personalised playbook included")}`,
+      meta: `${isPro ? "PRO" : L("Rapid", "Quick")} · ${L("Generat", "Generated")} ${new Date().toLocaleString(locale)} · ${L("Ghid practic personalizat inclus", "Personalised playbook included")}`,
       body: bodyHtml, campaign: "pdf",
     });
     printPdfWindow(w, html);
@@ -717,7 +717,7 @@ export default function FacilitationMixer() {
           <Logo className="w-8 h-8 text-fg shrink-0" />
           <span className="font-extrabold tracking-[-0.02em] text-[16px] leading-none">{t.shortName}</span>
           <div className="ml-auto flex rounded-lg overflow-hidden border border-line bg-panel p-0.5">
-            <button onClick={() => setIsPro(false)} aria-pressed={!isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted"}`}>2.0</button>
+            <button onClick={() => setIsPro(false)} aria-pressed={!isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted"}`}>{L("Rapid", "Quick")}</button>
             <button onClick={() => setIsPro(true)} aria-pressed={isPro} className={`px-2.5 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted"}`}>PRO</button>
           </div>
           <button onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label={t.moreOptions} className="w-10 h-10 rounded-lg border border-line bg-panel text-lg font-black leading-none">⋯</button>
@@ -728,7 +728,7 @@ export default function FacilitationMixer() {
           <div className="flex items-center gap-3">
             <Logo className="w-10 h-10 text-fg shrink-0" />
             <div>
-              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Facilitation Mixer <span className={`px-1.5 py-0.5 rounded text-xs font-black tracking-wider ml-1 ${isPro ? "bg-accent text-on-accent" : "bg-panel-2 text-muted border border-line"}`}>{isPro ? "PRO 3.1" : tr("2.0 CLASSIC")}</span></div>
+              <div className="font-extrabold tracking-[-0.02em] leading-none text-[17px]">Facilitation Mixer <span className={`px-1.5 py-0.5 rounded text-xs font-black tracking-wider ml-1 ${isPro ? "bg-accent text-on-accent" : "bg-panel-2 text-muted border border-line"}`}>{isPro ? "PRO" : L("RAPID", "QUICK")}</span></div>
               <div className="text-xs text-muted tracking-wide mt-0.5">{t.byline} · {t.tagline}</div>
             </div>
           </div>
@@ -738,8 +738,8 @@ export default function FacilitationMixer() {
               <a href="/manager" className="px-3 py-1.5 rounded-md text-xs font-bold text-muted hover:text-fg">{t.meeting}</a>
             </nav>
             <div className="flex rounded-lg overflow-hidden border border-line bg-panel p-0.5">
-              <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted hover:text-fg"}`}>{tr("2.0 Classic")}</button>
-              <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted hover:text-fg"}`}>3.1 PRO</button>
+              <button onClick={() => setIsPro(false)} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${!isPro ? "bg-sel text-on-sel" : "text-muted hover:text-fg"}`}>{L("Rapid", "Quick")}</button>
+              <button onClick={() => setIsPro(true)} className={`px-3 py-1.5 rounded-md text-xs font-black transition ${isPro ? "bg-accent text-on-accent" : "text-muted hover:text-fg"}`}>PRO</button>
             </div>
             <input value={name} onChange={(e) => setName(e.target.value)} className="bg-panel border border-line rounded-lg px-3 py-2 text-sm w-[220px] focus:outline-none focus:border-accent" placeholder={t.newDesign} aria-label={t.designName} />
             <select onChange={(e) => { if (e.target.value) applyPreset(e.target.value); e.target.value = ""; }} defaultValue="" className="bg-panel border border-line rounded-lg px-2.5 py-2 text-sm text-muted">
@@ -1080,7 +1080,7 @@ export default function FacilitationMixer() {
 
       <footer className="border-t border-line-soft mt-4 py-4">
         <div className="max-w-[1680px] mx-auto px-4 flex flex-wrap gap-3 items-center justify-between text-xs text-muted">
-          <div>Facilitation Mixer {isPro ? "PRO 3.1" : "2.0"} · <a href="https://www.cocreationschool.com/facilitool" target="_blank" rel="noopener noreferrer" className="hover:text-fg-soft underline decoration-dotted" title="Facilitool — Co-Creation School · CC BY 4.0">{t.credits}</a></div>
+          <div>Facilitation Mixer {isPro ? "PRO" : L("Rapid", "Quick")} · <a href="https://www.cocreationschool.com/facilitool" target="_blank" rel="noopener noreferrer" className="hover:text-fg-soft underline decoration-dotted" title="Facilitool — Co-Creation School · CC BY 4.0">{t.credits}</a></div>
           <SchoolFooter campaign="footer" />
           <div className="hidden md:flex gap-2"><button onClick={exportPDF} className="px-3 py-1.5 rounded-lg border border-cta-line bg-cta text-on-cta font-bold">{t.exportPdf}</button><button onClick={save} className="px-3 py-1.5 rounded-lg bg-panel-2 border border-line font-semibold">{t.save}</button></div>
         </div>
