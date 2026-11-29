@@ -19,6 +19,7 @@ type Energy = "low" | "mid" | "high";
 type WaysSpeed = "slow" | "fast";
 type WaysMode = "consensus" | "cocreation" | "diversity";
 
+type Quadrant = "activeResist" | "activeSupport" | "withdrawnResist" | "withdrawnSupport";
 // ─── STATE ──────────────────────────────────────────────────
 interface MixerState {
   // 01 presence
@@ -110,7 +111,7 @@ interface MixerState {
   inclusionNeuro: number;
   inclusionSocial: number;
   anonymity: number;
-  engagementPoints: { x: number; y: number; id: number }[];
+  engagement: Record<Quadrant, number>;
 }
 
 const DEFAULT_STATE: MixerState = {
@@ -194,13 +195,7 @@ const DEFAULT_STATE: MixerState = {
   inclusionNeuro: 55,
   inclusionSocial: 60,
   anonymity: 40,
-  engagementPoints: [
-    { x: 30, y: 35, id: 1 },
-    { x: 65, y: 25, id: 2 },
-    { x: 45, y: 60, id: 3 },
-    { x: 75, y: 55, id: 4 },
-    { x: 20, y: 70, id: 5 },
-  ],
+  engagement: { activeResist: 0, activeSupport: 0, withdrawnResist: 0, withdrawnSupport: 0 },
 };
 
 const PRESETS: Record<string, { label: string; labelEn?: string; desc: string; state: Partial<MixerState> }> = {
@@ -317,7 +312,7 @@ function suggestMethods(s: MixerState, L: Tr): { name: string; why: string; when
 const INFO_DATA: Record<string, { title: string; what: string; why: string; how: string; tip: string; example?: string }> = {
   "Relative Status": { title: "Status relativ — poziția ta în cameră", what: "Cât de sus sau jos te poziționezi față de grup. Ridicat = puține cuvinte, ton jos, mișcare lentă, ocupi spațiu. Scăzut = multe cuvinte, ton înalt, mișcare rapidă, lași spațiu.", why: "Statusul controlează cine vorbește. Cel ridicat închide grupul (bun în criză sau la decizie), cel scăzut îl deschide (bun la co-creare).", how: "Începe la mijloc. Dacă grupul e tăcut → coboară (mai cald, mai aproape). Dacă e haotic → urcă (mai lent, mai ferm).", tip: "Schimbă statusul conștient în timpul sesiunii, nu rămâne blocat într-unul.", example: "Ex: la o retrospectivă sensibilă → scăzut. La o decizie cu termen limită → ridicat." },
   "Charisma Model": { title: "Carisma — Pisica și Câinele", what: "Pisica = credibilitate (competență, distanță respectuoasă). Câinele = simpatie (căldură, apropiere). Carisma = ambele sus.", why: "Grupul te urmează dacă ești și credibil, și simpatic. Doar Pisica = rece. Doar Câinele = drăguț, dar neconvingător.", how: "Pisica: postură dreaptă, date concrete, limbaj precis. Câinele: zâmbet, umor, vulnerabilitate. Țintește cadranul verde (ambele peste 55).", tip: "Calibrează după miză: miză mare → mai multă Pisică. Nevoie de încredere → mai mult Câine." },
-  "Intervention Strategies": { title: "Strategii de intervenție — Thomas-Kilmann", what: "5 strategii pe 2 axe: asertivitate (cât îți impui nevoile) și cooperare (cât ajuți grupul).", why: "Fiecare intervenție e o alegere strategică. Colaborarea (ambele sus) e ideală, dar uneori ai nevoie de Competiție (criză) sau Evitare (pauză).", how: "Mută punctul pe matrice. Colaborare = co-creați. Competiție = decizi tu. Cedare = lași de la tine. Evitare = amâni. Compromis = împarți la jumătate.", tip: "Cel mai des greșit: Evitare când grupul are nevoie de claritate. În zona de tensiune → Colaborare.", example: "Conflict de valori? → Colaborare. Termen de 10 min? → Competiție." },
+  "Intervention Strategies": { title: "Strategii de intervenție — Thomas-Kilmann", what: "5 strategii pe 2 axe: asertivitate (cât îți impui nevoile) și cooperare (cât ajuți grupul).", why: "Fiecare intervenție e o alegere strategică. Colaborarea (ambele sus) e ideală, dar uneori ai nevoie de Competiție (criză) sau Evitare (pauză).", how: "Apasă o strategie în cardul „Intervenție” sau mută punctul pe matrice pentru ajustări fine. Colaborare = co-creați. Competiție = decizi tu. Cedare = lași de la tine. Evitare = amâni. Compromis = împarți la jumătate.", tip: "Cel mai des greșit: Evitare când grupul are nevoie de claritate. În zona de tensiune → Colaborare.", example: "Conflict de valori? → Colaborare. Termen de 10 min? → Competiție." },
   "Listening": { title: "Ascultarea — niveluri", what: "Interioară = îți asculți propria voce (planul). Concentrată = asculți o persoană. Globală = asculți sistemul (energia, dinamica).", why: "Facilitatorii rămân blocați în ascultarea interioară (urmăresc agenda) și pierd ce se întâmplă în cameră.", how: "Începe cu interioară (pregătire), apoi concentrată (unu la unu), apoi globală (citești sala). În MONITOR, sliderul FOCUS îți arată unde ești.", tip: "Când simți că forțezi agenda, ești în ascultare interioară. Treci pe globală: ce nu se spune?" },
   "Asking Questions": { title: "Întrebările", what: "Închise = claritate, răspuns scurt. Deschise = explorare. Provocatoare = declanșează o revelație, schimbă perspectiva.", why: "Tipul întrebării determină tipul gândirii. Divergență cu întrebări închise = eșec.", how: "Divergent → provocatoare ('Ce ar fi dacă am dărâma tot și am lua-o de la zero?'). Convergent → închise ('Sunteți de acord cu X?').", tip: "Întrebarea provocatoare are tensiune productivă: nu e confortabilă, dar deschide." },
   "Task Instruction": { title: "Instrucțiunea sarcinii — vagă sau precisă", what: "Vagă = invită la interpretare și creativitate. Precisă = invită la conformare și execuție.", why: "Instrucțiuni vagi la un grup mare = haos (fiecare înțelege altceva). Instrucțiuni precise la un grup creativ = omoară ideile.", how: "Divergență + grup mic → vagă ('Explorați cum vreți'). Convergență + grup mare → precisă ('În 7 min, scrieți 3 idei pe un post-it galben').", tip: "Test: poți repeta instrucțiunea identic după 10 secunde? Dacă nu, e vagă." },
@@ -342,7 +337,7 @@ const INFO_DATA: Record<string, { title: string; what: string; why: string; how:
   "Responsibility / Contract": { title: "Responsabilități / Contract", what: "Cine e responsabil: participant ↔ facilitator, pe 6 dimensiuni + influența sponsorului.", why: "Conflictul facilitator-sponsor vine din contract neclar: cine decide ce.", how: "Înainte de eveniment, parcurge fiecare slider cu sponsorul. Obiectivele, timpul și decizia sunt de obicei la participanți. Incluziunea, mereu la facilitator.", tip: "Dacă influența sponsorului e peste 60 și decizia e la facilitator → conflict garantat. Mută decizia la grup." },
   "Inclusion": { title: "Incluziunea", what: "Fizică / neurodiversitate / socială + anonimitate.", why: "Un design care ignoră incluziunea exclude tacit 20-30% din grup.", how: "Fizică: acces în sală, pauze. Neurodiversitate: timp de procesare, instrucțiuni scrise. Socială: cine vorbește? Anonimitate mare → post-it anonim, sondaj anonim.", tip: "Anonimitatea e superputerea la miză mare: scoate ierarhia din cameră." },
   "Monitor": { title: "Monitor — ce urmărești în direct", what: "Energie (tu și grupul), spațiu sigur și miză, armonie, productivitate, progres, ceas și marjă de timp, focus, harta implicării.", why: "Facilitarea nu e despre plan — e despre a citi în direct ce se întâmplă și a ajusta.", how: "La fiecare 20 de minute verifică energia. Dacă spațiul e puțin sigur și miza e mare → intervino. Marjă negativă → taie o secțiune, păstrează debrief-ul.", tip: "Setează-ți alarme: 'La minutul 45 verific energia grupului'." },
-  "Engagement Map": { title: "Harta implicării", what: "Hartă 2x2: implicare (sus) ↔ dezangajare (jos) pe verticală, rezistență (stânga) ↔ susținere (dreapta) pe orizontală. Fiecare punct = un participant sau un subgrup.", why: "Îți arată în direct unde e grupul: sus-dreapta = implicați și susținători (ideal), jos-stânga = dezangajați și rezistenți (alarmă).", how: "Trage punctele pe hartă în timpul sesiunii. Grupate sus-dreapta → mergi mai departe. Puncte jos-stânga → oprește-te și adresează.", tip: "Nu eticheta oameni — mută puncte pentru subgrupuri ('cei trei din colț par jos-stânga')." },
+  "Engagement Map": { title: "Harta implicării", what: "Patru casete: implicare (sus) sau retragere (jos), opoziție (stânga) sau susținere (dreapta). În fiecare numeri câți participanți vezi acum.", why: "Îți arată pe loc unde e grupul: implicați și susținători e ideal, retrași și opuși e alarmă.", how: "Apasă + pentru fiecare participant dintr-o stare și − dacă s-a schimbat. Sub fiecare casetă vezi ce să faci cu cei de acolo.", tip: "Nu eticheta oamenii: numără ce vezi acum și numără din nou după pauză." },
 };
 
 // ─── INFO MODAL ─────────────────────────────────────────────
@@ -371,75 +366,80 @@ function InfoModal({ infoKey, onClose }: { infoKey: string | null; onClose: () =
 }
 
 // ─── ENGAGEMENT MAP ───────────────────────────────────────
-function EngagementMap({ points, onChange }: { points: { x: number; y: number; id: number }[]; onChange: (pts: { x: number; y: number; id: number }[]) => void }) {
+// Order = screen position: engaged on top, resisting on the left.
+const QUADRANTS: { key: Quadrant; title: [string, string]; action: [string, string]; color: string }[] = [
+  { key: "activeResist", title: ["Implicați · se opun", "Engaged · resisting"], action: ["Ascultă obiecția", "Hear the objection"], color: "#f59e0b" },
+  { key: "activeSupport", title: ["Implicați · susțin", "Engaged · supporting"], action: ["Mergi mai departe", "Keep going"], color: "#22c55e" },
+  { key: "withdrawnResist", title: ["Retrași · se opun", "Withdrawn · resisting"], action: ["Oprește și întreabă", "Stop and ask"], color: "#ef4444" },
+  { key: "withdrawnSupport", title: ["Retrași · susțin", "Withdrawn · supporting"], action: ["Activează în perechi", "Activate in pairs"], color: "#3b82f6" },
+];
+
+function EngagementMap({ counts, onChange }: { counts: Record<Quadrant, number>; onChange: (c: Record<Quadrant, number>) => void }) {
   const L = useL();
-  const tr = useTr();
-  const [dragId, setDragId] = useState<number | null>(null);
-  const ref = useState(() => ({ current: null as HTMLDivElement | null }))[0];
-
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (dragId === null || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const clientX = "touches" in e ? (e as React.TouchEvent).touches[0].clientX : (e as React.MouseEvent).clientX;
-    const clientY = "touches" in e ? (e as React.TouchEvent).touches[0].clientY : (e as React.MouseEvent).clientY;
-    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-    onChange(points.map((p) => (p.id === dragId ? { ...p, x, y } : p)));
-  };
-
+  const total = QUADRANTS.reduce((n, q) => n + counts[q.key], 0);
+  const set = (k: Quadrant, n: number) => onChange({ ...counts, [k]: Math.max(0, n) });
   return (
     <div className="space-y-2">
-      <div
-        ref={(el) => { ref.current = el; }}
-        onMouseMove={handleMove}
-        onTouchMove={handleMove}
-        onMouseUp={() => setDragId(null)}
-        onTouchEnd={() => setDragId(null)}
-        onMouseLeave={() => setDragId(null)}
-        className="relative w-full h-[160px] bg-[#0f1115] rounded-lg border border-[#1e222b] overflow-hidden select-none touch-none"
-        onClick={(e) => {
-          if (dragId !== null) return;
-          const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / rect.width) * 100;
-          const y = ((e.clientY - rect.top) / rect.height) * 100;
-          if (points.length < 10) onChange([...points, { x, y, id: Date.now() }]);
-        }}
-      >
-        {/* quadrants */}
-        <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
-          <div className="border-r border-b border-[#1e222b]/60 bg-[#22c55e]/5" />
-          <div className="border-b border-[#1e222b]/60 bg-[#3b82f6]/5" />
-          <div className="border-r border-[#1e222b]/60 bg-[#f59e0b]/5" />
-          <div className="bg-[#ef4444]/5" />
-        </div>
-        {/* axes labels */}
-        <div className="absolute -top-0 left-1/2 -translate-x-1/2 text-[8px] tracking-widest font-bold text-[#22c55e] bg-[#0f1115] px-1">{tr("ENGAGEMENT")}</div>
-        <div className="absolute -bottom-0 left-1/2 -translate-x-1/2 text-[8px] tracking-widest font-bold text-[#8b92a8] bg-[#0f1115] px-1">{tr("DISENGAGEMENT")}</div>
-        <div className="absolute top-1/2 -left-1 text-[8px] tracking-widest font-bold text-[#ef4444] -rotate-90 bg-[#0f1115] px-1">{tr("RESISTANCE")}</div>
-        <div className="absolute top-1/2 -right-1 text-[8px] tracking-widest font-bold text-[#22c55e] rotate-90 bg-[#0f1115] px-1">{tr("SUPPORT")}</div>
-        <div className="absolute top-1/2 left-0 right-0 h-px bg-[#2e3440]/50" />
-        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#2e3440]/50" />
-        {/* points */}
-        {points.map((p) => (
-          <div
-            key={p.id}
-            onMouseDown={() => setDragId(p.id)}
-            onTouchStart={() => setDragId(p.id)}
-            className="absolute w-3.5 h-3.5 rounded-full border-2 border-white shadow-lg cursor-grab active:cursor-grabbing flex items-center justify-center text-[7px] font-black text-white"
-            style={{ left: `${p.x}%`, top: `${p.y}%`, transform: "translate(-50%, -50%)", background: p.x > 50 && p.y < 50 ? "#22c55e" : p.x < 50 && p.y > 50 ? "#ef4444" : p.x < 50 && p.y < 50 ? "#f59e0b" : "#3b82f6" }}
-          >
-            {p.id % 100}
-          </div>
-        ))}
-        <div className="absolute bottom-1 right-1 text-[8px] text-[#8b92a8] bg-black/50 px-1 rounded">{L("clic = adaugă · trage = mută", "click = add · drag = move")}</div>
+      <div className="text-[11px] text-[#8b92a8]">{L("Câți participanți vezi acum în fiecare stare? Apasă + pentru fiecare.", "How many participants do you see in each state right now? Tap + for each.")}</div>
+      <div className="grid grid-cols-2 gap-2">
+        {QUADRANTS.map((q) => {
+          const n = counts[q.key];
+          const title = L(...q.title);
+          return (
+            <div key={q.key} className="rounded-lg border p-2 flex flex-col gap-1.5" style={{ borderColor: n ? q.color : "#2e3440", background: `${q.color}${n ? "26" : "0d"}` }}>
+              <div className="text-[11px] font-bold leading-tight" style={{ color: q.color }}>{title}</div>
+              <div className="flex items-center justify-between gap-2">
+                <button onClick={() => set(q.key, n - 1)} disabled={n === 0} aria-label={`− ${title}`} className="w-9 h-9 rounded-lg bg-[#1a1d24] border border-[#2e3440] text-lg font-black text-[#8b92a8] disabled:opacity-30">−</button>
+                <span className="text-2xl font-black tabular-nums">{n}</span>
+                <button onClick={() => set(q.key, n + 1)} aria-label={`+ ${title}`} className="w-9 h-9 rounded-lg text-lg font-black text-[#111]" style={{ background: q.color }}>+</button>
+              </div>
+              <div className="text-[11px] leading-tight text-[#e8eaf0]">→ {L(...q.action)}</div>
+            </div>
+          );
+        })}
       </div>
-      <div className="flex gap-1.5">
-        <button onClick={() => onChange(points.slice(0, -1))} disabled={points.length === 0} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8] disabled:opacity-40">{L("− scoate", "− remove")}</button>
-        <button onClick={() => onChange([])} className="flex-1 py-1 rounded bg-[#1a1d24] border border-[#2e3440] text-xs text-[#8b92a8]">{L("resetează", "reset")}</button>
-        <span className="text-[10px] text-[#8b92a8] flex items-center">{points.length} {L("puncte", "points")}</span>
+      <div className="flex items-center justify-between text-[11px] text-[#8b92a8]">
+        <span>{L("Total numărați", "Total counted")}: <b className="text-[#e8eaf0]">{total}</b></span>
+        <button onClick={() => onChange(DEFAULT_STATE.engagement)} disabled={total === 0} className="px-3 py-1 rounded bg-[#1a1d24] border border-[#2e3440] disabled:opacity-40">{L("resetează", "reset")}</button>
       </div>
-      <div className="text-[10px] leading-tight text-[#8b92a8] bg-[#0f1115] rounded p-1.5 border border-[#1e222b]">
-        <span className="text-[#22c55e] font-bold">{L("Sus-dreapta = ideal", "Top-right = ideal")}</span> {L("(implicați și susținători).", "(engaged + supportive).")} <span className="text-[#ef4444] font-bold">{L("Jos-stânga = alarmă", "Bottom-left = alarm")}</span> {L("(dezangajați și rezistenți)", "(disengaged + resistant)")} {L("→ oprește și adresează.", "→ stop and address it.")}
+    </div>
+  );
+}
+
+// ─── INTERVENTION BUTTONS ─────────────────────────────────
+const STRATEGIES: { mode: string; a: number; c: number; when: [string, string]; active: string }[] = [
+  { mode: "Collaborating ✓", a: 80, c: 80, when: ["Miză mare și ai timp", "High stakes and you have time"], active: "bg-[#22c55e] text-white border-[#22c55e]" },
+  { mode: "Competing", a: 80, c: 20, when: ["Criză sau decizie urgentă", "Crisis or urgent decision"], active: "bg-[#ef4444] text-white border-[#ef4444]" },
+  { mode: "Accommodating", a: 20, c: 80, when: ["Relația contează mai mult decât punctul tău", "The relationship matters more than your point"], active: "bg-[#ffd166] text-[#111] border-[#ffd166]" },
+  { mode: "Avoiding", a: 20, c: 20, when: ["Spiritele sunt încinse, ia o pauză", "Tempers are high, take a break"], active: "bg-[#ffd166] text-[#111] border-[#ffd166]" },
+  { mode: "Compromising", a: 50, c: 50, when: ["Timp puțin, fiecare cedează ceva", "Little time, everyone gives a bit"], active: "bg-[#ffd166] text-[#111] border-[#ffd166]" },
+];
+
+function strategyFor(a: number, c: number) {
+  if (a > 60 && c > 60) return "Collaborating ✓";
+  if (a > 60 && c < 40) return "Competing";
+  if (a < 40 && c > 60) return "Accommodating";
+  if (a < 40 && c < 40) return "Avoiding";
+  return "Compromising";
+}
+
+function StrategyButtons({ assertiveness, cooperativeness, onChange }: { assertiveness: number; cooperativeness: number; onChange: (a: number, c: number) => void }) {
+  const L = useL();
+  const tr = useTr();
+  const current = strategyFor(assertiveness, cooperativeness);
+  return (
+    <div className="space-y-2">
+      <div className="text-[11px] text-[#8b92a8]">{L("Cum intervii acum? Alege o strategie.", "How do you step in now? Pick a strategy.")}</div>
+      <div className="space-y-1.5">
+        {STRATEGIES.map((st) => {
+          const on = st.mode === current;
+          return (
+            <button key={st.mode} onClick={() => onChange(st.a, st.c)} aria-pressed={on} className={`w-full text-left rounded-lg border px-3 py-2 flex flex-wrap items-baseline gap-x-2 transition ${on ? st.active : "bg-[#1a1d24] border-[#2e3440] hover:border-[#ff8c2a]/50"}`}>
+              <span className="text-xs font-black">{tr(st.mode.replace(" ✓", ""))}</span>
+              <span className={`text-[11px] ${on ? "" : "text-[#8b92a8]"}`}>{L(...st.when)}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -450,13 +450,7 @@ function ThomasMatrix({ assertiveness, cooperativeness, onChange }: { assertiven
   const tr = useTr();
   const [dragging, setDragging] = useState(false);
   const ref = useState(() => ({ current: null as HTMLDivElement | null }))[0];
-  const label = (() => {
-    if (assertiveness > 60 && cooperativeness > 60) return "Collaborating ✓";
-    if (assertiveness > 60 && cooperativeness < 40) return "Competing";
-    if (assertiveness < 40 && cooperativeness > 60) return "Accommodating";
-    if (assertiveness < 40 && cooperativeness < 40) return "Avoiding";
-    return "Compromising";
-  })();
+  const label = strategyFor(assertiveness, cooperativeness);
 
   const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (!dragging || !ref.current) return;
@@ -663,8 +657,8 @@ export default function FacilitationMixer() {
           <div class="box"><h3>${L("FOCUS & PROGRES", "FOCUS & PROGRESS")}</h3>
             <div class="row"><span>${tr("Focus order")}</span><b>${state.focusOrder < 40 ? L("ordinul 1 (observație)", "1st order (observation)") : L("ordinul 2 (interpretare)", "2nd order (interpretation)")}</b></div>
             <div class="row"><span>${tr("Harmony/Progress")}</span><b>${state.harmony}/${state.progress}</b></div>
-            <div class="row"><span>${L("Intervenție", "Intervention")}</span><b>${tr("Assert")} ${state.assertiveness} · ${tr("Coop")} ${state.cooperativeness}</b></div>
-            <div class="row"><span>${tr("Engagement Map")}</span><b>${state.engagementPoints.length} ${L("puncte", "points")}</b></div>
+            <div class="row"><span>${L("Intervenție", "Intervention")}</span><b>${tr(strategyFor(state.assertiveness, state.cooperativeness).replace(" ✓", ""))}</b></div>
+            ${QUADRANTS.map((q) => `<div class="row"><span>${L(...q.title)}</span><b>${state.engagement[q.key]}</b></div>`).join("")}
           </div>
         </div>
 
@@ -723,16 +717,6 @@ export default function FacilitationMixer() {
   };
   const exportPDF = () => setShowEmailModal(true);
 
-  // helper for intervention label
-  const interventionLabel = (() => {
-    const a = state.assertiveness, c = state.cooperativeness;
-    if (a > 60 && c > 60) return "Collaborating ✓";
-    if (a > 60 && c < 40) return "Competing";
-    if (a < 40 && c > 60) return "Accommodating";
-    if (a < 40 && c < 40) return "Avoiding";
-    return "Compromising";
-  })();
-
   return (
     <div className="flex-1 flex flex-col">
       <InfoModal infoKey={infoKey} onClose={() => setInfoKey(null)} />
@@ -788,7 +772,7 @@ export default function FacilitationMixer() {
                 <button onClick={() => upd("liquidTime", Math.min(60, state.liquidTime + 5))} className="w-7 h-7 rounded bg-[#ff8c2a] text-[#111] font-black">+5</button>
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{tr("FOCUS")} <InfoButton size="sm" onClick={() => setInfoKey("Monitor")} /></div>
                 <HSlider low="1st order" high="2nd order" value={state.focusOrder} onChange={(v) => upd("focusOrder", v)} />
@@ -822,10 +806,6 @@ export default function FacilitationMixer() {
                 {state.safeSpace < 40 && state.stakes > 60 && <div className="text-[10px] font-bold text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/30 rounded px-1.5 py-1">{L("⚠️ Tăcere probabilă", "⚠️ Silence likely")}</div>}
               </div>
               <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
-                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{tr("ENGAGEMENT MAP")} <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
-                <EngagementMap points={state.engagementPoints} onChange={(pts) => upd("engagementPoints", pts)} />
-              </div>
-              <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8]">{tr("HARMONY · PROGRESS")}</div>
                 <HSlider low="harmony low" high="high" value={state.harmony} onChange={(v) => upd("harmony", v)} />
                 <HSlider low="progress low" high="high" value={state.progress} onChange={(v) => upd("progress", v)} />
@@ -836,10 +816,15 @@ export default function FacilitationMixer() {
                 <div className="text-[10px] text-[#8b92a8]">{tr("Liquid")} {state.liquidTime > 0 ? `+${state.liquidTime}` : state.liquidTime} min · {state.liquidTime < -10 ? L("în urmă", "behind") : state.liquidTime > 10 ? tr("buffer") : L("la timp", "on time")}</div>
                 <div className="text-[9px] text-[#8b92a8] text-center leading-tight">{L("Timpul anunțat vs real.", "Announced vs actual time.")}</div>
               </div>
-              <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-1.5">
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
+              <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
+                <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{tr("ENGAGEMENT MAP")} <InfoButton size="sm" onClick={() => setInfoKey("Engagement Map")} /></div>
+                <EngagementMap counts={state.engagement} onChange={(c) => upd("engagement", c)} />
+              </div>
+              <div className="bg-[#0f1115] rounded-lg border border-[#1e222b] p-2.5 space-y-2">
                 <div className="text-[10px] font-bold tracking-wide text-[#8b92a8] flex items-center justify-between">{L("INTERVENȚIE", "INTERVENTION")} <InfoButton size="sm" onClick={() => setInfoKey("Intervention Strategies")} /></div>
-                <div className={`text-xs font-black px-2 py-1 rounded text-center border ${interventionLabel.includes("Collaborating") ? "bg-[#22c55e] text-white border-[#22c55e]" : interventionLabel === "Competing" ? "bg-[#ef4444] text-white border-[#ef4444]" : "bg-[#1a1d24] text-[#ffd166] border-[#2e3440]"}`}>{tr(interventionLabel)}</div>
-                <div className="text-[10px] text-[#8b92a8] leading-tight">{tr("Assert")} {state.assertiveness} · {tr("Coop")} {state.cooperativeness}</div>
+                <StrategyButtons assertiveness={state.assertiveness} cooperativeness={state.cooperativeness} onChange={(a, c) => { upd("assertiveness", a); upd("cooperativeness", c); }} />
               </div>
             </div>
           </div>
